@@ -7,8 +7,8 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 WA = "5491162907198"
-LINKS = dict(behance="https://www.behance.net/maitecalise", instagram="https://www.instagram.com/mc.calise/",
-             ig_handle="@mc.calise", wa_display="+54 9 11 6290 7198")
+LINKS = dict(behance="https://www.behance.net/maitecalise", instagram="https://www.instagram.com/mc.cstudio/",
+             ig_handle="@mc.cstudio", wa_display="+54 9 11 6290 7198")
 TYPEKIT = '<link rel="stylesheet" href="https://use.typekit.net/gts1kmc.css">'
 SEARCH = ("Bilingual website for a small creative studio offering branding, web design and social media. Visitors scroll "
           "through a manifesto, a portfolio of case studies, services, a five-step process, an about section and contact links. "
