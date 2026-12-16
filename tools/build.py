@@ -36,7 +36,7 @@ PROJECTS = [
    intro="Identidad visual y sistema de packaging para Finca Selección, una marca premium de pasta rellena.",
    about="El concepto: llevar la experiencia de una cena de restaurante al hogar, combinando la calidad de la materia prima con el valor de lo artesanal. A partir de ahí se construyó un lenguaje visual gourmet, sofisticado y contemporáneo, aplicado a un sistema de packaging de tres variedades.",
    did=["Identidad visual", "Sistema de packaging de tres variedades", "Ilustración y trama", "Afiche para punto de venta"])),
- dict(slug="leyes-del-universo", title="Las leyes del universo", images=8,
+ dict(slug="morfograma", title="Morfograma", images=8,
   en=dict(cat="Editorial", kind="Academic project",
    intro="A 100-page encyclopedia on the laws of the universe, designed as one expanded visual narrative.",
    about="The brief was a free-format editorial piece. We built our own generative systems to organise the content, chapter by chapter, and consolidated them into a coherent and dynamic visual language.",
@@ -92,7 +92,7 @@ CANIGGIA = dict(slug="claudio-caniggia", title="Claudio Caniggia", images=6,
    intro="Una marca personal para Claudio Caniggia, “El hijo del viento”.",
    about="El punto de partida fue la velocidad: el monograma C7, trazos inclinados que atraviesan la composición como una corrida y una paleta de negro, azul eléctrico y blanco. Una tipografía de remates rectos para el nombre y una caligráfica para el apodo completan un sistema con movimiento y actitud.",
    did=["Monograma C7 y logotipo", "Paleta cromática", "Tipografía: Centrifuge y DM Sans", "Elementos gráficos e iconografía"]))
-MEMORIA = dict(slug="colecciones", title="Memoria, verdad y justicia", images=8,
+MEMORIA = dict(slug="colecciones", title="Colecciones", images=8,
   en=dict(cat="Editorial", kind="Editorial collection",
    intro="An A1 editorial collection about the last civic-military dictatorship in Argentina (1976–1983).",
    about="The pieces borrow the language of the state itself (registries, official records, ID documents, classified files) to turn it against forgetting. A cold, bureaucratic typographic system, black and white with acid green and magenta, organises the timeline, the clandestine detention centres, Malvinas, the 1978 World Cup and cultural censorship.",
@@ -102,7 +102,25 @@ MEMORIA = dict(slug="colecciones", title="Memoria, verdad y justicia", images=8,
    about="Las piezas toman el lenguaje del propio Estado (registros, actas, documentos de identidad, expedientes) para volverlo en contra del olvido. Un sistema tipográfico frío y burocrático, en blanco y negro con verde ácido y magenta, ordena la cronología, los centros clandestinos de detención, Malvinas, el Mundial 78 y la censura cultural.",
    did=["Concepto y sistema editorial", "Diagramación de 35 piezas A1", "Infografías y mapas", "Jerarquía tipográfica en varios niveles de lectura"]))
 _by = {p["slug"]: p for p in PROJECTS}
-PROJECTS = [_by["emeca"], FUEGO, _by["finca-seleccion"], CANIGGIA, _by["leyes-del-universo"], MEMORIA, _by["minujin"], _by["jessica-walsh"], _by["calise-maite"]]
+TRASTES = dict(slug="trastes", title="Trastes", images=1,
+  en=dict(cat="Web design", kind="Academic project",
+   intro="Website for Trastes, a luthier workshop building one-of-a-kind, handmade instruments.",
+   about="The site had to feel as crafted as the instruments: a dark, bold layout with torn-paper textures and red accents, built around the idea of “against the prefabricated”, with an interactive configurator for custom builds.",
+   did=["UX and visual design", "Desktop and mobile", "Interactive instrument configurator", "Development"]),
+  es=dict(cat="Diseño web", kind="Proyecto académico",
+   intro="Sitio web para Trastes, un taller de luthería que construye instrumentos únicos, hechos a mano.",
+   about="La web tenía que sentirse tan artesanal como los instrumentos: una composición oscura y contundente, con texturas de papel rasgado y acentos en rojo, construida alrededor de la idea de ir “contra lo prefabricado”, con un configurador interactivo para encargos a medida.",
+   did=["Diseño UX y visual", "Desktop y celular", "Configurador interactivo de instrumentos", "Desarrollo"]))
+TYPEZINE = dict(slug="typezine", title="Typezine", images=1,
+  en=dict(cat="Editorial", kind="Academic project",
+   intro="An astral glossary designed as a typographic zine.",
+   about="Typography as the main material: terms from astrology and astronomy organised like a star chart, with orbits, coordinates and a precise, airy layout.",
+   did=["Concept", "Typographic composition", "Editorial system"]),
+  es=dict(cat="Editorial", kind="Proyecto académico",
+   intro="Un glosario astral diseñado como fanzine tipográfico.",
+   about="La tipografía como material principal: términos de astrología y astronomía organizados como una carta estelar, con órbitas, coordenadas y una diagramación precisa y aireada.",
+   did=["Concepto", "Composición tipográfica", "Sistema editorial"]))
+PROJECTS = [_by["emeca"], FUEGO, TRASTES, _by["finca-seleccion"], CANIGGIA, _by["morfograma"], MEMORIA, TYPEZINE]
 
 C = {
  "en": dict(
