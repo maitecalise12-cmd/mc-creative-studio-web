@@ -28,38 +28,38 @@ PROJECTS = [
    about="EMECA ayuda a deportistas a mejorar su imagen y su presencia digital. El objetivo fue posicionar a la agencia como un servicio premium y de calidad, con una identidad que proyecte solidez y profesionalismo.",
    did=["Logotipo", "Paleta cromática y tipografía", "Iconografía deportiva y elementos gráficos", "Papelería e indumentaria", "Voz de marca: “Tu imagen también juega”"])),
  dict(slug="finca-seleccion", title="Finca Selección", images=9,
-  en=dict(cat="Packaging", kind="Academic project",
+  en=dict(cat="Packaging", kind="Packaging",
    intro="Visual identity and packaging system for Finca Selección, a premium filled-pasta brand.",
    about="The concept: bringing the experience of a restaurant dinner into the home, combining quality ingredients with the value of handmade craft. From there we built a gourmet, sophisticated and contemporary visual language, applied to a packaging system of three flavours.",
    did=["Visual identity", "Packaging system for three flavours", "Illustration and pattern", "Point-of-sale poster"]),
-  es=dict(cat="Packaging", kind="Proyecto académico",
+  es=dict(cat="Packaging", kind="Packaging",
    intro="Identidad visual y sistema de packaging para Finca Selección, una marca premium de pasta rellena.",
    about="El concepto: llevar la experiencia de una cena de restaurante al hogar, combinando la calidad de la materia prima con el valor de lo artesanal. A partir de ahí se construyó un lenguaje visual gourmet, sofisticado y contemporáneo, aplicado a un sistema de packaging de tres variedades.",
    did=["Identidad visual", "Sistema de packaging de tres variedades", "Ilustración y trama", "Afiche para punto de venta"])),
  dict(slug="morfograma", title="Morfograma", images=8,
-  en=dict(cat="Editorial", kind="Academic project",
+  en=dict(cat="Editorial", kind="Editorial",
    intro="A 100-page encyclopedia on the laws of the universe, designed as one expanded visual narrative.",
    about="The brief was a free-format editorial piece. We built our own generative systems to organise the content, chapter by chapter, and consolidated them into a coherent and dynamic visual language.",
    did=["Editorial design (100 pages)", "Icon system per chapter", "Illustration", "Fold-outs and special pieces"]),
-  es=dict(cat="Editorial", kind="Proyecto académico",
+  es=dict(cat="Editorial", kind="Editorial",
    intro="Una enciclopedia de 100 páginas sobre las leyes del universo, pensada como una narrativa visual expandida.",
    about="La consigna era una pieza editorial de formato libre. Se construyeron sistemas de generación propios para organizar el contenido capítulo por capítulo, consolidando un lenguaje visual coherente y dinámico.",
    did=["Diseño editorial (100 páginas)", "Sistema de íconos por capítulo", "Ilustración", "Desplegables y piezas especiales"])),
  dict(slug="minujin", title="Centro Cultural Minujín", images=4,
-  en=dict(cat="Posters", kind="Academic project",
+  en=dict(cat="Posters", kind="Posters",
    intro="Identity and two posters for a cultural centre built around the rebellious spirit of Marta Minujín.",
    about="A centre that stands against all censorship and every limit: an open culture that isn't afraid of being strange or different. Not an official reference, but a territory of creative freedom. The posters had to say exactly that.",
    did=["Concept and message", "Logotype", "Two advertising posters"]),
-  es=dict(cat="Afiches", kind="Proyecto académico",
+  es=dict(cat="Afiches", kind="Afiches",
    intro="Identidad y dos afiches para un centro cultural construido a partir de la rebeldía de Marta Minujín.",
    about="Un centro que se posiciona contra toda censura y todo límite: una cultura abierta que no teme ser rara ni diferente. No busca ser un referente oficial, sino un territorio de libertad creativa. Los afiches tenían que decir exactamente eso.",
    did=["Concepto y mensaje", "Logotipo", "Dos piezas publicitarias"])),
  dict(slug="jessica-walsh", title="Jessica Walsh", images=4,
-  en=dict(cat="Editorial", kind="Academic project",
+  en=dict(cat="Editorial", kind="Editorial",
    intro="A highly complex newspaper double page about designer Jessica Walsh.",
    about="Designed to hold several reading levels that invite a progressive exploration of the content. The focus: applying the right resources to each type of text and refining composition, hierarchy and legibility.",
    did=["Editorial layout", "Typographic hierarchy", "Infographics"]),
-  es=dict(cat="Editorial", kind="Proyecto académico",
+  es=dict(cat="Editorial", kind="Editorial",
    intro="Una doble página de diario de alta complejidad sobre la diseñadora Jessica Walsh.",
    about="Diseñada para contener múltiples niveles de lectura que invitan a una exploración progresiva del contenido. El foco: aplicar los recursos adecuados a cada tipo de texto y perfeccionar la composición, la jerarquía y la legibilidad.",
    did=["Diagramación editorial", "Jerarquía tipográfica", "Infografía"])),
@@ -103,20 +103,20 @@ MEMORIA = dict(slug="colecciones", title="Colecciones", images=8,
    did=["Concepto y sistema editorial", "Diagramación de 35 piezas A1", "Infografías y mapas", "Jerarquía tipográfica en varios niveles de lectura"]))
 _by = {p["slug"]: p for p in PROJECTS}
 TRASTES = dict(slug="trastes", title="Trastes", images=1,
-  en=dict(cat="Web design", kind="Academic project",
+  en=dict(cat="Web design", kind="Web design",
    intro="Website for Trastes, a luthier workshop building one-of-a-kind, handmade instruments.",
    about="The site had to feel as crafted as the instruments: a dark, bold layout with torn-paper textures and red accents, built around the idea of “against the prefabricated”, with an interactive configurator for custom builds.",
    did=["UX and visual design", "Desktop and mobile", "Interactive instrument configurator", "Development"]),
-  es=dict(cat="Diseño web", kind="Proyecto académico",
+  es=dict(cat="Diseño web", kind="Diseño web",
    intro="Sitio web para Trastes, un taller de luthería que construye instrumentos únicos, hechos a mano.",
    about="La web tenía que sentirse tan artesanal como los instrumentos: una composición oscura y contundente, con texturas de papel rasgado y acentos en rojo, construida alrededor de la idea de ir “contra lo prefabricado”, con un configurador interactivo para encargos a medida.",
    did=["Diseño UX y visual", "Desktop y celular", "Configurador interactivo de instrumentos", "Desarrollo"]))
 TYPEZINE = dict(slug="typezine", title="Typezine", images=1,
-  en=dict(cat="Editorial", kind="Academic project",
+  en=dict(cat="Editorial", kind="Editorial",
    intro="An astral glossary designed as a typographic zine.",
    about="Typography as the main material: terms from astrology and astronomy organised like a star chart, with orbits, coordinates and a precise, airy layout.",
    did=["Concept", "Typographic composition", "Editorial system"]),
-  es=dict(cat="Editorial", kind="Proyecto académico",
+  es=dict(cat="Editorial", kind="Editorial",
    intro="Un glosario astral diseñado como fanzine tipográfico.",
    about="La tipografía como material principal: términos de astrología y astronomía organizados como una carta estelar, con órbitas, coordenadas y una diagramación precisa y aireada.",
    did=["Concepto", "Composición tipográfica", "Sistema editorial"]))
@@ -248,8 +248,8 @@ C["es"].update(
   nav=["Proyectos", "Servicios", "Proceso", "Estudio", "Contacto"], email_pending="Muy pronto",
   photo_credit="Fotografía: Adobe Stock",
 )
-C["en"].update(w_title="Selected work", idx_h="Index", idx_cols=["", "Project", "Discipline", "Type"], scroll="Scroll")
-C["es"].update(w_title="Proyectos", idx_h="Índice", idx_cols=["", "Proyecto", "Disciplina", "Tipo"], scroll="Scroll")
+C["en"].update(w_title="Selected work", idx_h="Index", idx_cols=["", "Project", "Type"], scroll="Scroll")
+C["es"].update(w_title="Proyectos", idx_h="Índice", idx_cols=["", "Proyecto", "Tipo"], scroll="Scroll")
 C["en"]["c_title"] = 'Shall we<br>talk?'
 C["es"]["c_title"] = '¿Hablamos?'
 
@@ -374,7 +374,7 @@ def home(t):
         <a class="fl" href="{t["work_dir"]}/{p["slug"]}.html" style="--x:{x};--y:{y};--w:{w};--d:{d}" data-depth="{d}" tabindex="-1" aria-hidden="true"><img src="{a}img/work/{p["slug"]}/cover.webp" alt="" loading="lazy"><span>( {k+1:03d} )</span></a>''' for k, (p, (x, y, w, d)) in enumerate(zip(PROJECTS, SCATTER)))
     rows = "".join(f'''
         <li class="reveal"><a href="{t["work_dir"]}/{p["slug"]}.html" data-img="{a}img/work/{p["slug"]}/cover.webp">
-          <span class="n">( {k+1:03d} )</span><span class="t">{p["title"]}</span><span class="c">{p[t["lang"]]["cat"]}</span><span class="k">{p[t["lang"]]["kind"]}</span>{ARROW}
+          <span class="n">( {k+1:03d} )</span><span class="t">{p["title"]}</span><span class="k">{p[t["lang"]]["kind"]}</span>{ARROW}
           <img class="m-thumb" src="{a}img/work/{p["slug"]}/cover.webp" alt="" loading="lazy"></a></li>''' for k, p in enumerate(PROJECTS))
     projects = f'''
   <section id="work" class="work">
@@ -491,7 +491,7 @@ def case(t, k):
   <section class="case-hero negro halo">
     <div class="wrap">
       <a class="back" href="{homeh}#work">← {t["back"]}</a>
-      <span class="label">( {k+1:03d} ) · {c["cat"]} · {c["kind"]}</span>
+      <span class="label">( {k+1:03d} ) · {c["cat"]}{"" if c["kind"] == c["cat"] else " · " + c["kind"]}</span>
       <h1 class="split reveal">{split(p["title"] + '<span class="ast spin">*</span>')}</h1>
       <p class="bajada fade">{c["intro"]}</p>
     </div>
