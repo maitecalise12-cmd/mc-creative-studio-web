@@ -258,7 +258,17 @@ TYPEKIT = ('<link rel="preconnect" href="https://use.typekit.net" crossorigin>\n
            '<!-- respaldo si Adobe Fonts no carga -->\n'
            '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400&family=Libre+Baskerville:ital@1&display=swap">')
 IDS = ["work", "services", "process", "studio", "contact"]
-ARROW = '<svg class="arrow" viewBox="0 0 313.667 31.6" aria-hidden="true"><line x1="6" y1="15.8" x2="306" y2="15.8" stroke="currentColor" stroke-width="1.3" vector-effect="non-scaling-stroke"/><polyline points="294,6.8 306,15.8 294,24.8" fill="none" stroke="currentColor" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg>'
+def _arrow(d):
+    """Flecha diagonal del sistema: trazo fino con punta en escuadra. d = ne (↗), se (↘), nw (↖), sw (↙)."""
+    rot = {"ne": 0, "se": 90, "sw": 180, "nw": 270}[d]
+    return (f'<svg class="arrow {d}" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate({rot} 12 12)" fill="none" stroke="currentColor" '
+            'stroke-width="1.5" stroke-linecap="square" vector-effect="non-scaling-stroke">'
+            '<path d="M5 19 L19 5" vector-effect="non-scaling-stroke"/><path d="M8 5 H19 V16" vector-effect="non-scaling-stroke"/></g></svg>')
+
+
+ARROW = _arrow("ne")
+ARROW_SE = _arrow("se")
+ARROW_NW = _arrow("nw")
 TEXTURES = [("01_rojo_croco", "001"), ("03_azul_terciopelo", "002"), ("04_crema_lino", "003"), ("05_negro_saten", "004")]
 
 
@@ -385,7 +395,7 @@ def home(t):
           <h2 class="split reveal">{split(t["w_title"])}<sup>({n:02d})</sup></h2>
           <p class="bajada">{t["w_bajada"]}</p>
         </div>{scatter}
-        <span class="rot scroll-hint">( {t["scroll"]} ) ↓</span>
+        <span class="rot scroll-hint">( {t["scroll"]} ) {ARROW_SE}</span>
       </div>
     </div>
     <div class="wrap">
@@ -490,7 +500,7 @@ def case(t, k):
 <main id="top">
   <section class="case-hero negro halo">
     <div class="wrap">
-      <a class="back" href="{homeh}#work">← {t["back"]}</a>
+      <a class="back" href="{homeh}#work">{ARROW_NW} {t["back"]}</a>
       <span class="label">( {k+1:03d} ) · {c["cat"]}{"" if c["kind"] == c["cat"] else " · " + c["kind"]}</span>
       <h1 class="split reveal">{split(p["title"] + '<span class="ast spin">*</span>')}</h1>
       <p class="bajada fade">{c["intro"]}</p>
