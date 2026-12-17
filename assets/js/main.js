@@ -127,7 +127,6 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     const el = document.elementFromPoint(px, py);
     ac.style.setProperty('--ac', pick(el));
     const link = el?.closest('a,button,[role=button],label');
-    ac.style.setProperty('--as', link ? '1.45' : '1');
     ac.style.setProperty('--ar', link ? '22.5deg' : '0deg');
   };
   const queue = () => {
