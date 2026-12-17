@@ -310,3 +310,9 @@ footer .credit{opacity:.55;}
 .scroll-hint .arrow{margin:0 0 0 4px;}
 .back:hover .arrow{transform:translate(-2px,-2px);}
 .back .arrow{transition:transform .3s;}
+
+/* cursor: el asterisco de la marca (rojo con borde crema para leerse sobre cualquier fondo) */
+@media (hover:hover) and (pointer:fine){
+  html,body{cursor:url(../img/brand/cursor.svg) 13 13,auto;}
+  a,button,[role=button],label,summary,.work-index a,.fl{cursor:url(../img/brand/cursor-link.svg) 18 18,pointer;}
+}
