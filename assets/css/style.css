@@ -210,14 +210,19 @@ footer .credit{opacity:.55;}
 .work-index .c,.work-index .k{font-size:11px;text-transform:uppercase;}
 .work-index .arrow{width:22px;height:22px;justify-self:end;overflow:visible;transition:transform .35s;}
 .work-index .m-thumb{display:none;}
+/* al pasar el cursor la fila se llena con el color de cada proyecto (de abajo hacia arriba) */
+.work-index a{position:relative;isolation:isolate;transition:color .45s cubic-bezier(.2,.7,.2,1);}
+.work-index a::before{content:"";position:absolute;inset:-1px calc(var(--pad)*-1) 0;z-index:-1;background:var(--pc,var(--rojo));
+  transform:scaleY(0);transform-origin:50% 100%;transition:transform .55s cubic-bezier(.2,.8,.1,1);}
 @media (hover:hover){
-  .work-index:hover a{opacity:.32;}
-  .work-index a:hover{opacity:1;}
-  .work-index a:hover .t{color:var(--rojo);transform:translateX(16px);}
-  .work-index a:hover .arrow{transform:translate(4px,-4px);color:var(--rojo);}
+  .work-index a:hover{color:var(--pi,var(--crema));border-bottom-color:transparent;}
+  .work-index a:hover::before{transform:scaleY(1);}
+  .work-index a:hover .n{color:inherit;}
+  .work-index a:hover .t{transform:translateX(16px);}
+  .work-index a:hover .arrow{transform:translate(4px,-4px);}
 }
-.cursor-img{position:fixed;left:0;top:0;z-index:40;width:min(26vw,400px);aspect-ratio:4/3;overflow:hidden;pointer-events:none;opacity:0;
-  transform:translate3d(var(--cx,-999px),var(--cy,-999px),0) translate(28px,-50%) rotate(var(--cr,0deg)) scale(var(--cs,.8));transition:opacity .3s;}
+.cursor-img{position:fixed;left:0;top:0;z-index:40;width:min(24vw,360px);box-shadow:0 20px 50px rgba(0,0,0,.25);aspect-ratio:4/3;overflow:hidden;pointer-events:none;opacity:0;
+  transform:translate3d(var(--cx,-999px),var(--cy,-999px),0) translate(-50%,-50%) rotate(var(--cr,0deg)) scale(var(--cs,.8));transition:opacity .3s;}
 .cursor-img.on{opacity:1;}
 .cursor-img img{width:100%;height:100%;object-fit:cover;}
 @media (hover:none){

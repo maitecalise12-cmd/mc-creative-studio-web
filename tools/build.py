@@ -120,6 +120,10 @@ TYPEZINE = dict(slug="typezine", title="Typezine", images=1,
    intro="Un glosario astral diseñado como fanzine tipográfico.",
    about="La tipografía como material principal: términos de astrología y astronomía organizados como una carta estelar, con órbitas, coordenadas y una diagramación precisa y aireada.",
    did=["Concepto", "Composición tipográfica", "Sistema editorial"]))
+# color distintivo de cada proyecto (fondo de la fila al pasar el cursor) y color del texto encima
+TONE = {"emeca": ("#BCD4E6", "#000"), "fuego-nativo": ("#5E0251", "#FFFEF3"), "trastes": ("#D90012", "#FFFEF3"),
+        "finca-seleccion": ("#26265E", "#FFFEF3"), "claudio-caniggia": ("#0055FD", "#FFFEF3"), "morfograma": ("#F0702A", "#000"),
+        "colecciones": ("#3BFF2E", "#000"), "typezine": ("#111111", "#FFFEF3")}
 PROJECTS = [_by["emeca"], FUEGO, TRASTES, _by["finca-seleccion"], CANIGGIA, _by["morfograma"], MEMORIA, TYPEZINE]
 
 C = {
@@ -383,7 +387,7 @@ def home(t):
     scatter = "".join(f'''
         <a class="fl" href="{t["work_dir"]}/{p["slug"]}.html" style="--x:{x};--y:{y};--w:{w};--d:{d}" data-depth="{d}" tabindex="-1" aria-hidden="true"><img src="{a}img/work/{p["slug"]}/cover.webp" alt="" loading="lazy"><span>( {k+1:03d} )</span></a>''' for k, (p, (x, y, w, d)) in enumerate(zip(PROJECTS, SCATTER)))
     rows = "".join(f'''
-        <li class="reveal"><a href="{t["work_dir"]}/{p["slug"]}.html" data-img="{a}img/work/{p["slug"]}/cover.webp">
+        <li class="reveal"><a href="{t["work_dir"]}/{p["slug"]}.html" style="--pc:{TONE[p["slug"]][0]};--pi:{TONE[p["slug"]][1]}" data-img="{a}img/work/{p["slug"]}/cover.webp">
           <span class="n">( {k+1:03d} )</span><span class="t">{p["title"]}</span><span class="k">{p[t["lang"]]["kind"]}</span>{ARROW}
           <img class="m-thumb" src="{a}img/work/{p["slug"]}/cover.webp" alt="" loading="lazy"></a></li>''' for k, p in enumerate(PROJECTS))
     projects = f'''
