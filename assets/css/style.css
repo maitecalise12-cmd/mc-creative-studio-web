@@ -311,8 +311,13 @@ footer .credit{opacity:.55;}
 .back:hover .arrow{transform:translate(-2px,-2px);}
 .back .arrow{transition:transform .3s;}
 
-/* cursor: el asterisco de la marca (rojo con borde crema para leerse sobre cualquier fondo) */
+/* cursor: asterisco escrito en Coolvetica Book; el color cambia según el fondo (en negativo):
+   sobre rojo → negro, sobre negro → rojo, sobre crema → rojo, sobre el color de un proyecto → su color de texto */
 @media (hover:hover) and (pointer:fine){
-  html,body{cursor:url(../img/brand/cursor.svg) 13 13,auto;}
-  a,button,[role=button],label,summary,.work-index a,.fl{cursor:url(../img/brand/cursor-link.svg) 18 18,pointer;}
+  html.has-ast, html.has-ast *{cursor:none!important;}
+  .ast-cursor{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;font-family:var(--display);font-weight:400;
+    font-size:34px;line-height:1;color:var(--ac,var(--rojo));opacity:0;
+    transform:translate3d(var(--ax,-100px),var(--ay,-100px),0) translate(-50%,-31%) rotate(var(--ar,0deg)) scale(var(--as,1));
+    transition:color .2s,opacity .2s,transform .25s cubic-bezier(.2,.7,.2,1);transition-property:color,opacity;}
+  .ast-cursor.on{opacity:1;}
 }

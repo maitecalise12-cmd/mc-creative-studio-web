@@ -99,3 +99,48 @@ if (hero && !reduce) {
   });
   hero.addEventListener('pointerleave', () => hero.style.setProperty('--mo', '0'));
 }
+
+// ---------- cursor: asterisco que se pone en negativo según el fondo ----------
+if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const ac = document.createElement('span');
+  ac.className = 'ast-cursor'; ac.textContent = '*'; ac.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(ac);
+  root.classList.add('has-ast');
+  const BRAND = { rojo: '#FF0035', negro: '#000', crema: '#FFFEF3' };
+  const parse = c => (c.match(/[\d.]+/g) || []).map(Number);
+  const pick = el => {
+    for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
+      if (e.matches?.('.work-index a') && e.matches(':hover')) return getComputedStyle(e).getPropertyValue('--pi').trim() || BRAND.crema;
+      const bg = getComputedStyle(e).backgroundColor, [r, g, b, a = 1] = parse(bg);
+      if (bg && a > 0.5) {
+        if (r > 200 && g < 80 && b < 110) return BRAND.negro;          // rojo de la marca
+        const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        return lum < 0.45 ? BRAND.rojo : BRAND.rojo;                  // negro y crema → rojo
+      }
+      if (e.tagName === 'IMG' || e.tagName === 'VIDEO') return BRAND.crema; // sobre fotos
+    }
+    return BRAND.rojo;
+  };
+  let px = -100, py = -100, raf = 0, later = 0;
+  const update = () => {
+    raf = 0;
+    const el = document.elementFromPoint(px, py);
+    ac.style.setProperty('--ac', pick(el));
+    const link = el?.closest('a,button,[role=button],label');
+    ac.style.setProperty('--as', link ? '1.45' : '1');
+    ac.style.setProperty('--ar', link ? '22.5deg' : '0deg');
+  };
+  const queue = () => {
+    if (!raf) raf = requestAnimationFrame(update);
+    clearTimeout(later); later = setTimeout(update, 350); // vuelve a mirar cuando terminan las transiciones de hover
+  };
+  window.addEventListener('pointermove', e => {
+    px = e.clientX; py = e.clientY;
+    ac.style.setProperty('--ax', px + 'px');
+    ac.style.setProperty('--ay', py + 'px');
+    ac.classList.add('on');
+    queue();
+  }, { passive: true });
+  window.addEventListener('scroll', queue, { passive: true });
+  document.addEventListener('pointerleave', () => ac.classList.remove('on'));
+}
