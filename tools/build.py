@@ -298,6 +298,12 @@ def marquee(t):
     return f'<div class="marquee" aria-hidden="true"><div class="row"><div class="track">{pills}{pills}</div></div><div class="row rev"><div class="track">{pills}{pills}</div></div></div>'
 
 
+
+def hover_video(p, a):
+    """Animación del índice: si existe assets/video/<slug>.mp4 se muestra en lugar de la portada al pasar el cursor."""
+    return f' data-video="{a}video/{p["slug"]}.mp4"' if (ROOT / "assets/video" / f'{p["slug"]}.mp4').exists() else ""
+
+
 def wa_link(t):
     return f"https://wa.me/{WA}?text={quote(t['wa_text'])}"
 
@@ -387,7 +393,7 @@ def home(t):
     scatter = "".join(f'''
         <a class="fl" href="{t["work_dir"]}/{p["slug"]}.html" style="--x:{x};--y:{y};--w:{w};--d:{d}" data-depth="{d}" tabindex="-1" aria-hidden="true"><img src="{a}img/work/{p["slug"]}/cover.webp" alt="" loading="lazy"><span>( {k+1:03d} )</span></a>''' for k, (p, (x, y, w, d)) in enumerate(zip(PROJECTS, SCATTER)))
     rows = "".join(f'''
-        <li class="reveal"><a href="{t["work_dir"]}/{p["slug"]}.html" style="--pc:{TONE[p["slug"]][0]};--pi:{TONE[p["slug"]][1]}" data-img="{a}img/work/{p["slug"]}/cover.webp">
+        <li class="reveal"><a href="{t["work_dir"]}/{p["slug"]}.html" style="--pc:{TONE[p["slug"]][0]};--pi:{TONE[p["slug"]][1]}" data-img="{a}img/work/{p["slug"]}/cover.webp"{hover_video(p, a)}>
           <span class="n">( {k+1:03d} )</span><span class="t">{p["title"]}</span><span class="k">{p[t["lang"]]["kind"]}</span>{ARROW}
           <img class="m-thumb" src="{a}img/work/{p["slug"]}/cover.webp" alt="" loading="lazy"></a></li>''' for k, p in enumerate(PROJECTS))
     projects = f'''
@@ -407,7 +413,7 @@ def home(t):
       <ol class="work-index">{rows}
       </ol>
     </div>
-    <div class="cursor-img" aria-hidden="true"><img alt=""></div>
+    <div class="cursor-img" aria-hidden="true"><img alt=""><video muted loop playsinline preload="none"></video></div>
   </section>'''
     steps = "".join(f'<li class="reveal"><span class="n">( 0{k+1} )</span><b>{h}</b><p>{p}</p></li>' for k, (h, p) in enumerate(t["steps"]))
     studio = "".join(f'<p class="{"big" if i == 0 else ""}">{p}</p>' for i, p in enumerate(t["studio"]))

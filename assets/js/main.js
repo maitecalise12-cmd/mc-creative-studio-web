@@ -80,12 +80,19 @@ if (list && cur && !reduce && window.matchMedia('(hover: hover)').matches) {
     if (run) requestAnimationFrame(loop);
   };
   list.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; });
+  const vid = cur.querySelector('video');
+  // precarga las animaciones cuando el índice se acerca a la pantalla
+  new IntersectionObserver((en, o) => { if (en[0].isIntersecting) { list.querySelectorAll('a[data-video]').forEach(a => { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'video'; l.href = a.dataset.video; document.head.appendChild(l); }); o.disconnect(); } }, { rootMargin: '600px' }).observe(list);
   list.querySelectorAll('a').forEach(a => a.addEventListener('pointerenter', e => {
     img.src = a.dataset.img;
+    if (a.dataset.video) {
+      if (vid.getAttribute('src') !== a.dataset.video) { vid.src = a.dataset.video; vid.poster = a.dataset.img; }
+      cur.classList.add('is-video'); vid.play().catch(() => {});
+    } else { cur.classList.remove('is-video'); vid.pause(); }
     if (!run) { cx = mx = e.clientX; cy = my = e.clientY; run = true; loop(); }
     cur.classList.add('on'); cur.style.setProperty('--cs', '1');
   }));
-  list.addEventListener('pointerleave', () => { cur.classList.remove('on'); cur.style.setProperty('--cs', '.8'); run = false; });
+  list.addEventListener('pointerleave', () => { vid.pause(); cur.classList.remove('on'); cur.style.setProperty('--cs', '.8'); run = false; });
 }
 
 // ---------- halo del hero que sigue al cursor ----------
