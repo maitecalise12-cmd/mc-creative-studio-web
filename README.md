@@ -15,3 +15,4 @@ Genera `index.html`, `es/index.html`, `work/<slug>.html` y `es/proyectos/<slug>.
 - Imágenes de proyectos: `assets/img/work/<slug>/` (`cover.webp` + `00.webp`, `01.webp`…)
 - Fuentes: kit de Adobe Fonts `gts1kmc` (Coolvetica Book + Baskerville Pro Italic), habilitado para mccreativestudio.com y localhost.
 - `_previews/`: capturas de referencia con las fuentes reales.
+Publicada en mccreativestudio.github.io
