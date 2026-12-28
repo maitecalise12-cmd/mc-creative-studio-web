@@ -26,7 +26,9 @@ h1{font-size:clamp(3.2rem,8.6vw,8.5rem);}
 h2{font-size:clamp(2.6rem,6vw,6rem);}
 h3{font-family:var(--display);font-weight:400;letter-spacing:-.02em;line-height:1;}
 .it{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.015em;text-transform:none;}
-.bajada{font-family:var(--serif);font-style:italic;font-size:clamp(1.2rem,1.7vw,1.5rem);line-height:1.2;letter-spacing:-.015em;}
+/* bajadas y subtítulos: Coolvetica. La Baskerville Italic se usa SOLO en las explicaciones breves del estudio (.expl), nunca en títulos ni subtítulos */
+.bajada{font-family:var(--text);font-size:clamp(1.05rem,1.35vw,1.25rem);line-height:1.25;letter-spacing:-.01em;}
+.expl{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(1rem,1.2vw,1.12rem);line-height:1.4;letter-spacing:0;text-align:justify;hyphens:auto;}
 .ast{color:var(--rojo);}
 .rot{font-size:11px;text-transform:uppercase;letter-spacing:0;line-height:1.3;}
 .label{font-size:11px;text-transform:uppercase;color:var(--rojo);margin-bottom:18px;display:block;}
@@ -87,7 +89,12 @@ section{position:relative;}
 
 /* manifiesto (rojo) */
 .manifesto .wrap{display:grid;grid-template-columns:1fr 2fr;gap:40px;}
-.manifesto p.it{font-size:clamp(1.8rem,3.6vw,3.4rem);line-height:1.12;}
+/* manifiesto: bloque centrado como en el manual ("SOBRE____EL PROYECTO*" + explicación en Baskerville) */
+.manifesto .wrap{grid-template-columns:1fr!important;justify-items:center;}
+.manifesto .label{display:flex;align-items:flex-end;gap:0;width:min(100%,560px);margin-bottom:12px;}
+.manifesto .label::after{content:"";flex:1;border-bottom:1px solid currentColor;margin:0 6px 3px;order:1;}
+.manifesto .label .l2{order:2;}
+.manifesto p.manif{width:min(100%,560px);}
 .manifesto .pillars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:80px;grid-column:1/-1;}
 .manifesto .pillars div{border-top:1px solid rgba(255,254,243,.6);padding-top:12px;font-size:13px;}
 .manifesto .pillars b{display:block;font-weight:400;text-transform:uppercase;font-size:11px;margin-bottom:6px;}
@@ -120,7 +127,7 @@ section{position:relative;}
 /* estudio */
 .studio-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,7vw,120px);align-items:start;}
 .studio-grid p+p{margin-top:14px;}
-.studio .big{font-size:clamp(1.2rem,1.6vw,1.45rem);line-height:1.3;}
+
 .textures{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
 .textures figure{aspect-ratio:3/4;overflow:hidden;position:relative;}
 .textures img{width:100%;height:100%;object-fit:cover;}
@@ -150,7 +157,7 @@ footer .credit{opacity:.55;}
 .back{display:inline-block;text-decoration:none;font-size:11px;text-transform:uppercase;margin-bottom:40px;}
 .back:hover{color:var(--rojo);}
 .case-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:clamp(30px,6vw,100px);}
-.case-grid p{font-size:clamp(1.05rem,1.4vw,1.25rem);line-height:1.4;}
+.case-grid p.expl{max-width:560px;}
 .did{list-style:none;}
 .did li{padding:11px 0;border-bottom:1px solid var(--negro);display:flex;gap:16px;}
 .did li span{color:var(--rojo);font-size:11px;padding-top:3px;}
@@ -323,3 +330,4 @@ footer .credit{opacity:.55;}
     transition:color .2s,opacity .2s,transform .25s cubic-bezier(.2,.7,.2,1);transition-property:color,opacity;}
   .ast-cursor.on{opacity:1;}
 }
+.rojo .label .ast{color:var(--negro);}

@@ -217,7 +217,7 @@ C = {
 C["en"].update(
   h1a="We make it", h1b="look better", hero_bajada="A brand that lives up to what you offer.",
   hero_tag="Creative studio<br>Branding · Web · Social", cta="Start a project",
-  m_label="(.01) How we think",
+  m_label='(.01) How<span class="l2">we think<span class="ast">*</span></span>',
   manifesto="Design isn't just about making things look good. It's about thinking, making decisions and building a visual answer with intent.",
   pillars=[("Criteria", "Visual decisions answer to an intent and a goal."), ("Rigor", "Care in the process and in every delivery."),
            ("Intent", "Every element has a reason to be there."), ("Applied creativity", "Ideas turned into relevant solutions.")],
@@ -236,7 +236,7 @@ C["en"].update(
 C["es"].update(
   h1a="Hacemos que", h1b="se vea mejor", hero_bajada="Que tu marca esté a la altura.",
   hero_tag="Estudio creativo<br>Branding · Web · Redes", cta="Empezar un proyecto",
-  m_label="(.01) Cómo pensamos",
+  m_label='(.01) Cómo<span class="l2">pensamos<span class="ast">*</span></span>',
   manifesto="El diseño no es solamente hacer que algo se vea bien. Es pensar, tomar decisiones y construir una respuesta visual con intención.",
   pillars=[("Criterio", "Las decisiones visuales responden a una intención y a un objetivo."), ("Exigencia", "Cuidado en el proceso y en cada entrega."),
            ("Intención", "Cada elemento tiene una razón de ser."), ("Creatividad aplicada", "Ideas convertidas en soluciones relevantes.")],
@@ -416,7 +416,7 @@ def home(t):
     <div class="cursor-img" aria-hidden="true"><img alt=""><video muted loop playsinline preload="none"></video></div>
   </section>'''
     steps = "".join(f'<li class="reveal"><span class="n">( 0{k+1} )</span><b>{h}</b><p>{p}</p></li>' for k, (h, p) in enumerate(t["steps"]))
-    studio = "".join(f'<p class="{"big" if i == 0 else ""}">{p}</p>' for i, p in enumerate(t["studio"]))
+    studio = "".join(f'<p class="expl">{p}</p>' for p in t["studio"])
     values = "".join(f"<span>{v}</span>" for v in t["values"])
     pillars = "".join(f"<div><b>{h}</b>{p}</div>" for h, p in t["pillars"])
     textures = "".join(f'<figure><img src="{a}img/photo/{f}.webp" alt="" loading="lazy"><figcaption>( {n} )</figcaption></figure>' for f, n in TEXTURES)
@@ -439,7 +439,7 @@ def home(t):
   <section class="manifesto rojo sec">
     <div class="wrap">
       <span class="label">{t["m_label"]}</span>
-      <p class="it reveal">{t["manifesto"]}</p>
+      <p class="expl manif reveal">{t["manifesto"]}</p>
       <div class="pillars">{pillars}</div>
     </div>
   </section>
@@ -449,7 +449,7 @@ def home(t):
   <section id="services" class="negro halo azul sec">
     <div class="wrap">
       <div class="sec-head"><div><span class="label">{t["s_label"]}</span><h2 class="split reveal">{split(t["s_title"])}</h2><p class="bajada">{t["s_bajada"]}</p></div><span class="num">(.03)</span></div>
-      <p class="reveal" style="max-width:620px;margin-bottom:50px">{t["s_lead"]}</p>
+      <p class="expl reveal" style="max-width:520px;margin-bottom:50px">{t["s_lead"]}</p>
       <div class="services-list">{services}
       </div>
       <p class="formula">{t["formula"]}</p>
@@ -519,7 +519,7 @@ def case(t, k):
 
   <section class="sec" style="padding-block:clamp(60px,8vw,110px)">
     <div class="wrap case-grid">
-      <div><span class="label">{t["about_h"]}</span><p>{c["about"]}</p></div>
+      <div><span class="label">{t["about_h"]}</span><p class="expl">{c["about"]}</p></div>
       <div><span class="label">{t["did_h"]}</span><ul class="did">{did}</ul></div>
     </div>
   </section>
