@@ -336,3 +336,8 @@ footer .credit{opacity:.55;}
 .label .lnum{display:block;width:100%;margin-bottom:10px;}
 .manifesto .label{flex-wrap:wrap;}
 .manifesto .label .lnum{order:-1;}
+/* regla de Mai: el título nunca más chico que el texto que encabeza */
+.manifesto .label,.case-grid .label{font-size:clamp(1.3rem,1.75vw,1.6rem);letter-spacing:-.02em;line-height:1.05;}
+.manifesto .label .lnum{font-size:12.33px;letter-spacing:0;}
+.manifesto .label::after{margin-bottom:.3em;}
+.manifesto .pillars b{font-size:clamp(1.05rem,1.3vw,1.2rem);letter-spacing:-.02em;margin-bottom:8px;}
