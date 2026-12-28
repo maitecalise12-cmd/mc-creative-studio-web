@@ -73,26 +73,40 @@ if (list && cur && !reduce && window.matchMedia('(hover: hover)').matches) {
   let mx = 0, my = 0, cx = 0, cy = 0, run = false;
   const loop = () => {
     const dx = mx - cx;
-    cx += dx * 0.14; cy += (my - cy) * 0.14;
+    cx += dx * 0.32; cy += (my - cy) * 0.32;
     cur.style.setProperty('--cx', cx.toFixed(1) + 'px');
     cur.style.setProperty('--cy', cy.toFixed(1) + 'px');
     cur.style.setProperty('--cr', clamp(dx * 0.06, -7, 7).toFixed(2) + 'deg');
     if (run) requestAnimationFrame(loop);
   };
-  list.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; });
   const vid = cur.querySelector('video');
   // precarga las animaciones cuando el índice se acerca a la pantalla
   new IntersectionObserver((en, o) => { if (en[0].isIntersecting) { list.querySelectorAll('a[data-video]').forEach(a => { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'video'; l.href = a.dataset.video; document.head.appendChild(l); }); o.disconnect(); } }, { rootMargin: '600px' }).observe(list);
-  list.querySelectorAll('a').forEach(a => a.addEventListener('pointerenter', e => {
+  // la fila activa se calcula por la posición del cursor, así también cambia al scrollear con el mouse quieto
+  let hot = null, inside = false;
+  const activate = a => {
+    if (a === hot) return;
+    if (hot) hot.classList.remove('hot');
+    hot = a;
+    if (!a) { vid.pause(); cur.classList.remove('on'); cur.style.setProperty('--cs', '.8'); run = false; return; }
+    a.classList.add('hot');
     img.src = a.dataset.img;
     if (a.dataset.video) {
       if (vid.getAttribute('src') !== a.dataset.video) { vid.src = a.dataset.video; vid.poster = a.dataset.img; }
       cur.classList.add('is-video'); vid.play().catch(() => {});
     } else { cur.classList.remove('is-video'); vid.pause(); }
-    if (!run) { cx = mx = e.clientX; cy = my = e.clientY; run = true; loop(); }
+    if (!run) { cx = mx; cy = my; run = true; loop(); }
     cur.classList.add('on'); cur.style.setProperty('--cs', '1');
-  }));
-  list.addEventListener('pointerleave', () => { vid.pause(); cur.classList.remove('on'); cur.style.setProperty('--cs', '.8'); run = false; });
+  };
+  const check = () => {
+    if (!inside) return activate(null);
+    const el = document.elementFromPoint(mx, my);
+    const a = el && el.closest ? el.closest('.work-index a') : null;
+    activate(a && list.contains(a) ? a : null);
+  };
+  window.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; inside = true; check(); }, { passive: true });
+  document.addEventListener('pointerleave', () => { inside = false; check(); });
+  window.addEventListener('scroll', () => requestAnimationFrame(check), { passive: true });
 }
 
 // ---------- halo del hero que sigue al cursor ----------
@@ -117,7 +131,7 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
   const parse = c => (c.match(/[\d.]+/g) || []).map(Number);
   const pick = el => {
     for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
-      if (e.matches?.('.work-index a') && e.matches(':hover')) return getComputedStyle(e).getPropertyValue('--pi').trim() || BRAND.crema;
+      if (e.matches?.('.work-index a.hot')) return getComputedStyle(e).getPropertyValue('--pi').trim() || BRAND.crema;
       const bg = getComputedStyle(e).backgroundColor, [r, g, b, a = 1] = parse(bg);
       if (bg && a > 0.5) {
         if (r > 200 && g < 80 && b < 110) return BRAND.negro;          // rojo de la marca
