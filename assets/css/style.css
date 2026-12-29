@@ -27,7 +27,7 @@ h2{font-size:clamp(2.6rem,6vw,6rem);}
 h3{font-family:var(--display);font-weight:400;letter-spacing:-.02em;line-height:1;}
 .it{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.015em;text-transform:none;}
 /* bajadas y subtítulos: Coolvetica. La Baskerville Italic se usa SOLO en las explicaciones breves del estudio (.expl), nunca en títulos ni subtítulos */
-.bajada{font-family:var(--text);font-size:clamp(1.05rem,1.35vw,1.25rem);line-height:1.25;letter-spacing:-.01em;}
+.bajada{font-family:var(--text);font-weight:400;font-style:normal;text-transform:uppercase;font-size:clamp(1.05rem,1.35vw,1.25rem);line-height:1.2;letter-spacing:-.02em;}
 .expl{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(1rem,1.2vw,1.12rem);line-height:1.4;letter-spacing:0;text-align:justify;hyphens:auto;}
 .ast{color:var(--rojo);}
 .rot{font-size:12.33px;text-transform:uppercase;letter-spacing:0;line-height:1.3;}
