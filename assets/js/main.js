@@ -488,16 +488,41 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
   root.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { px = e.clientX; py = e.clientY; under(); } });
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { px = e.clientX; py = e.clientY; } }, { passive: true });
   addEventListener('scroll', () => requestAnimationFrame(under), { passive: true });
+  // armado (unidades del SVG, relativas a la caja del abanico X 969, Y 5645, 776 x 377):
+  //  sin abrir: abanico de la lámina. Abierto: el elegido va al medio más grande, los otros cerrados a la derecha
+  //  y la tapa grande se achica a miniatura a la izquierda (pedido de Mai, 30/12)
+  const FX = 969, FY = 5645, FW = 776, FH = 377, AR = 912 / 638;
+  const box = (x, y, w) => ({ left: (x - FX) / FW * 100, top: (y - FY) / FH * 100, width: w / FW * 100, height: w / AR / FH * 100 });
+  const OPEN = box(666, 5620, 641), REST = [box(1211, 5627, 600), box(1247, 5627, 600)];
+  const small = matchMedia('(max-width: 650px)');
+  const coverEl = document.querySelector('.dni-cover'), coverHome = coverEl?.getAttribute('style');
+  const coverMini = 'left:2.6042%;top:91.97%;width:7.8125%;height:3.371%';   // x 50, y 5730, 150 x 210
+  const place = (el, r) => Object.assign(el.style, { left: r.left + '%', top: r.top + '%', width: r.width + '%', height: r.height + '%' });
+  function layout() {
+    const open = all.find(x => x.open);
+    let n = 0;
+    all.forEach(x => {
+      if (small.matches) { x.el.style.top = '0'; x.el.style.height = '100%'; x.el.style.width = '69.588%'; x.el.style.left = (x.open ? x.el.dataset.mid : x.el.dataset.slot) + '%'; return; }
+      if (x.open) place(x.el, OPEN);
+      else if (open) place(x.el, REST[n++]);
+      else { place(x.el, { left: +x.el.dataset.slot, top: 0, width: 540 / FW * 100, height: 100 }); }
+    });
+    if (coverEl) coverEl.setAttribute('style', open && !small.matches ? coverMini : coverHome);
+    root.classList.toggle('is-open', !!open && !small.matches);
+  }
   function closeBook(x) {
-    x.finishNow(); x.open = false; x.k = 0; x.el.classList.remove('open'); x.el.style.left = x.el.dataset.slot + '%'; x.rest();
-    if (x === active) ui();
+    x.finishNow(); clearTimeout(x.wait); x.open = false; x.k = 0; x.el.classList.remove('open'); x.rest();
+    layout(); if (x === active) ui();
   }
-  function openBook(B) {                              // pasa al medio y se abre; el que estaba abierto vuelve a su lugar cerrado
-    all.forEach(x => { if (x !== B && x.open) closeBook(x); });
+  function openBook(B) {                              // va al medio, crece y, ya quieto, se abre en la página que sigue
+    all.forEach(x => { if (x !== B && x.open) { x.finishNow(); clearTimeout(x.wait); x.open = false; x.k = 0; x.el.classList.remove('open'); x.rest(); } });
     activate(B);
-    B.open = true; B.el.classList.add('open'); B.el.style.left = B.el.dataset.mid + '%';
-    if (B.k === 0) B.go(1);
+    if (B.open) return;
+    B.open = true; B.el.classList.add('open'); layout(); ui();
+    clearTimeout(B.wait);
+    B.wait = setTimeout(() => { if (B.open && B.k === 0) { B.k = 0; B.go(1); } }, rm.matches ? 0 : 620);
   }
+  small.addEventListener?.('change', layout);
   prev.addEventListener('click', () => active.go(-1));
   next.addEventListener('click', () => active.go(1));
   tabs.forEach((t, j) => t.addEventListener('click', () => openBook(all[j])));
@@ -507,5 +532,5 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     if (es.some(x => x.isIntersecting)) { io.disconnect(); all.forEach(B => preload(B.P)); }
   }, { rootMargin: '900px 0px' });
   io.observe(root);
-  activate(all[0]); all.forEach(B => B.rest());
+  activate(all[0]); all.forEach(B => B.rest()); layout();
 })();
