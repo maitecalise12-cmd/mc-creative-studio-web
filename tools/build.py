@@ -1,6 +1,7 @@
 """Genera la web de MC Creative Studio (EN en la raíz, ES en /es). Identidad 2026 (manual v1.0).
 Uso: python3 tools/build.py  (desde la carpeta web/)
 Todos los textos están acá: editarlos y volver a correr el script."""
+import os
 import re
 from pathlib import Path
 from urllib.parse import quote
@@ -92,7 +93,7 @@ CANIGGIA = dict(slug="claudio-caniggia", title="Claudio Caniggia", images=6,
    intro="Una marca personal para Claudio Caniggia, “El hijo del viento”.",
    about="El punto de partida fue la velocidad: el monograma C7, trazos inclinados que atraviesan la composición como una corrida y una paleta de negro, azul eléctrico y blanco. Una tipografía de remates rectos para el nombre y una caligráfica para el apodo completan un sistema con movimiento y actitud.",
    did=["Monograma C7 y logotipo", "Paleta cromática", "Tipografía: Centrifuge y DM Sans", "Elementos gráficos e iconografía"]))
-MEMORIA = dict(slug="colecciones", title="Colecciones", images=8,
+MEMORIA = dict(slug="colecciones", title="Colecciones", images=8, custom="colecciones",
   en=dict(cat="Editorial", kind="Editorial collection",
    intro="An A1 editorial collection about the last civic-military dictatorship in Argentina (1976–1983).",
    about="The pieces borrow the language of the state itself (registries, official records, ID documents, classified files) to turn it against forgetting. A cold, bureaucratic typographic system, black and white with acid green and magenta, organises the timeline, the clandestine detention centres, Malvinas, the 1978 World Cup and cultural censorship.",
@@ -488,6 +489,30 @@ def home(t):
 ''' + footer(t, a)
 
 
+def custom_body(p, t, a, homeh):
+    """Página de proyecto armada a partir del SVG de Mai (tools/custom/<slug>.svg)."""
+    import re as _re, math as _m
+    svg = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "custom", p["custom"] + ".svg"), encoding="utf-8").read()
+    imgdir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets/img/work/colecciones/svg")
+    # las imágenes vinculadas que todavía no están se ocultan (no mostrar íconos rotos)
+    svg = _re.sub(r'<image\b[^>]*xlink:href="\{A\}img/work/colecciones/svg/([^"]+)"[^>]*/>',
+                  lambda m: m.group(0) if os.path.exists(os.path.join(imgdir, m.group(1))) else "", svg)
+    svg = svg.replace("{A}", a)
+    svg = _re.sub(r'<text[^>]*><tspan[^>]*>DESPLEGABLE NOMBRES</tspan></text>', "", svg)
+    VW, VH = 1920, 11696
+    # caja del desplegable (coordenadas del SVG): ancho A4 centrado, ocupa el espacio en blanco del diseño
+    x, y, w, h = (VW - 841) / 2, 5400, 841, 4160
+    tiles = "".join(f'<img src="{a}img/work/colecciones/svg/desplegable-{i:02d}.webp" alt="" loading="lazy">' for i in range(10))
+    box = (f'<div class="col-desplegable" style="left:{x/VW*100:.4f}%;top:{y/VH*100:.4f}%;width:{w/VW*100:.4f}%;height:{h/VH*100:.4f}%">'
+           f'<div class="col-desplegable-in" tabindex="0" aria-label="Registro nacional de personas desaparecidas (desplegable)">{tiles}</div></div>')
+    return f'''
+  <section class="col-case" aria-label="{p["title"]}">
+    <h1 class="sr-only">{p["title"]}</h1>
+    <a class="back col-back" href="{homeh}#work">{ARROW_NW} {t["back"]}</a>
+    <div class="col-stage">{svg}{box}</div>
+  </section>'''
+
+
 def case(t, k):
     p = PROJECTS[k]
     c = p[t["lang"]]
@@ -503,11 +528,7 @@ def case(t, k):
         imgs.insert(v["after"], f'<video class="gi" src="{a}img/work/{p["slug"]}/{v["src"]}" poster="{a}img/work/{p["slug"]}/{v["poster"]}" autoplay muted loop playsinline aria-label="{p["title"]} · motion"></video>')
     imgs = "".join(imgs)
     did = "".join(f"<li><span>( 0{i+1} )</span>{d}</li>" for i, d in enumerate(c["did"]))
-    return head(t, a, f'{p["title"]} · MC Creative Studio', c["intro"], alt_en, alt_es) + f'''
-<body class="case-page">
-{header(t, a, homeh, alt_en, alt_es, solid=True)}
-
-<main id="top">
+    std_body = f'''
   <section class="case-hero negro halo">
     <div class="wrap">
       <a class="back" href="{homeh}#work">{ARROW_NW} {t["back"]}</a>
@@ -525,6 +546,13 @@ def case(t, k):
   </section>
 
   <section class="case-gallery">{imgs}</section>
+'''
+    return head(t, a, f'{p["title"]} · MC Creative Studio', c["intro"], alt_en, alt_es) + f'''
+<body class="case-page">
+{header(t, a, homeh, alt_en, alt_es, solid=True)}
+
+<main id="top">
+{custom_body(p, t, a, homeh) if p.get("custom") else std_body}
 
   <section class="rojo halo sec">
     <div class="wrap">
