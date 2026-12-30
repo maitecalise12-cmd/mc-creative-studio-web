@@ -250,7 +250,10 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     st.start = performance.now(); st.last = 0; st.lastRand = 0;
     st.raf = requestAnimationFrame(frame(el, st));
   };
-  const texts = [...svg.querySelectorAll('text')];
+  // sin cifrado en el bloque del expediente "Operación de encubrimiento" (pedido de Mai): CLASIFICADO, título, caso, exp., sellos
+  const vb = svg.viewBox.baseVal;
+  const inDossier = el => { const r = el.getBoundingClientRect(), s = svg.getBoundingClientRect(), y = (r.top - s.top) * vb.height / s.height + vb.y; return y > 4000 && y < 4600; };
+  const texts = [...svg.querySelectorAll('text')].filter(el => !inDossier(el));
   texts.forEach(el => {
     el.style.cursor = 'default';
     el.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') run(el); });
@@ -313,6 +316,19 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     cv.addEventListener('click', st.run);
     return st;
   });
+  // loop: cada texto visible se vuelve a cifrar solo, cada ~3 s y desfasado; el cursor lo dispara igual
+  const loopers = [...texts.map(el => ({ el, play: () => run(el) })), ...glyphs.map(g => ({ el: g.cv, play: () => g.run() }))];
+  const seen = new Set();
+  const lio = new IntersectionObserver(es => es.forEach(e => {
+    const L = loopers.find(x => x.el === e.target);
+    if (e.isIntersecting) { L.next = performance.now() + Math.random() * 1800; seen.add(L); } else seen.delete(L);
+  }));
+  loopers.forEach(L => lio.observe(L.el));
+  setInterval(() => {
+    if (rm.matches || document.hidden) return;
+    const now = performance.now();
+    seen.forEach(L => { if (now >= L.next) { L.play(); L.next = now + 2600 + Math.random() * 1600; } });
+  }, 120);
   rm.addEventListener?.('change', () => { texts.forEach(el => el._sc && resolve(el._sc)); glyphs.forEach(g => g.clear()); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) glyphs.forEach(g => g.clear()); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) texts.forEach(el => el._sc && resolve(el._sc)); });
