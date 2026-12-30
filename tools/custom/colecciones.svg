@@ -2021,6 +2021,7 @@
     
 .c-td{mix-blend-mode:multiply}
 .c-td .c-pm{mix-blend-mode:normal}
+.c-qc{mix-blend-mode:normal}
 </style>
     <filter id="c-e" data-name="drop-shadow-1" x="1197" y="5637" width="571" height="408" filterUnits="userSpaceOnUse">
       <feOffset dx="7" dy="7"/>
