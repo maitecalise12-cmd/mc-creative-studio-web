@@ -490,13 +490,12 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
   addEventListener('scroll', () => requestAnimationFrame(under), { passive: true });
   // armado (unidades del SVG, relativas a la caja del abanico X 969, Y 5645, 776 x 377):
   //  sin abrir: abanico de la lámina. Abierto: el elegido va al medio más grande, los otros cerrados a la derecha
-  //  y la tapa grande se achica a miniatura a la izquierda (pedido de Mai, 30/12)
+  //  y la tapa grande desaparece; los otros dos quedan cerrados, uno a cada lado (pedido de Mai, 30/12)
   const FX = 969, FY = 5645, FW = 776, FH = 377, AR = 912 / 638;
   const box = (x, y, w) => ({ left: (x - FX) / FW * 100, top: (y - FY) / FH * 100, width: w / FW * 100, height: w / AR / FH * 100 });
-  const OPEN = box(666, 5620, 641), REST = [box(1211, 5627, 600), box(1247, 5627, 600)];
+  const OPEN = box(666, 5620, 641), REST = [box(141, 5627, 600), box(1211, 5627, 600)]   // cerrados: uno a cada lado del abierto;
   const small = matchMedia('(max-width: 650px)');
   const coverEl = document.querySelector('.dni-cover'), coverHome = coverEl?.getAttribute('style');
-  const coverMini = 'left:2.6042%;top:91.97%;width:7.8125%;height:3.371%';   // x 50, y 5730, 150 x 210
   const place = (el, r) => Object.assign(el.style, { left: r.left + '%', top: r.top + '%', width: r.width + '%', height: r.height + '%' });
   function layout() {
     const open = all.find(x => x.open);
@@ -507,7 +506,7 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       else if (open) place(x.el, REST[n++]);
       else { place(x.el, { left: +x.el.dataset.slot, top: 0, width: 540 / FW * 100, height: 100 }); }
     });
-    if (coverEl) coverEl.setAttribute('style', open && !small.matches ? coverMini : coverHome);
+    if (coverEl) coverEl.classList.toggle('gone', !!open && !small.matches);   // con uno abierto la tapa grande se va
     root.classList.toggle('is-open', !!open && !small.matches);
   }
   function closeBook(x) {

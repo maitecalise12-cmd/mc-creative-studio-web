@@ -404,3 +404,5 @@ footer .credit{opacity:.55;}
 .dni-book{pointer-events:none;}.dni-book .dni-page:not(.off),.dni-book.open{pointer-events:auto;}
 .dni-bar{transition:margin-top .6s cubic-bezier(.165,.84,.44,1);}
 .dni.is-open .dni-bar{margin-top:8%;}
+.dni-cover{transition:opacity .45s ease;}
+.dni-cover.gone{opacity:0;pointer-events:none;}
