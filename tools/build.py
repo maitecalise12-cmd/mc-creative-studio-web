@@ -511,11 +511,11 @@ def glyph_titles(a, top_h):
 
 
 def dni_books(a, top_h):
-    """Colecciones: los tres DNI en abanico (como en la lámina); cada uno se hojea (pase de página por tiras, ver main.js)."""
+    """Colecciones: los tres DNI en fila, el elegido al medio; cada uno se hojea (pase de página por tiras, ver main.js)."""
     import json as _j
     books = [("mundial", "Mundial 1978", 8, 969), ("censura", "Censura cultural", 8, 1205), ("malvinas", "Malvinas", 8, 1104)]
-    X, Y, W, H, BW = 969, 5645, 776, 377, 540     # caja del abanico y ancho de cada pliego abierto (unidades del SVG)
-    tabs = "".join(f'<button type="button" class="dni-tab" data-book="{i}" aria-pressed="{str(i == 0).lower()}">{n}</button>'
+    X, Y, W, H, BW = 139.5, 5560, 1674, 444, 594  # caja de la fila de tres (la ubica main.js), unidades del SVG
+    tabs = "".join(f'<button type="button" class="dni-tab" data-book="{i}" aria-pressed="{str(i == 2).lower()}">{n}</button>'
                    for i, (_, n, _, _) in enumerate(books))
     stack = ""
     for i in (1, 2, 0):                              # orden de apilado de la lámina: Censura atrás, Malvinas, Mundial adelante
@@ -525,13 +525,7 @@ def dni_books(a, top_h):
                   f'aria-roledescription="libro" aria-label="DNI {n}" data-slot="{(x - X) / W * 100:.3f}" data-mid="{(W - BW) / 2 / W * 100:.3f}" style="left:{(x - X) / W * 100:.3f}%;width:{BW / W * 100:.3f}%">'
                   f'<div class="dni-move"><div class="dni-page dni-l"></div><div class="dni-page dni-r"></div>'
                   f'<div class="dni-leaf" aria-hidden="true"></div></div></div>')
-    cw, ch = 1000 * .4558 * .8, 1400 * .4558 * .8                     # tapa de la lámina, 80% (pedido de Mai), mismo centro
-    cx, cy = 275.304 + 1000 * .4558 / 2 - cw / 2, 5514.4982 + 1400 * .4558 / 2 - ch / 2
-    covers = "".join(f'<img src="{a}img/work/colecciones/dni/{k}-00.webp" alt="" width="886" height="1240" decoding="async"'
-                     f'{" class=\'on\'" if i == 0 else ""}>' for i, (k, _, _, _) in enumerate(books))
-    cover = (f'<div class="dni-cover" aria-hidden="true" style="left:{cx/1920*100:.4f}%;top:{cy/top_h*100:.4f}%;'
-             f'width:{cw/1920*100:.4f}%;height:{ch/top_h*100:.4f}%">{covers}</div>')
-    return cover + (f'<div class="dni" style="--l:{X/1920*100:.4f}%;--t:{Y/top_h*100:.4f}%;--w:{W/1920*100:.4f}%">'
+    return (f'<div class="dni" style="--l:{X/1920*100:.4f}%;--t:{Y/top_h*100:.4f}%;--w:{W/1920*100:.4f}%">'
             f'<div class="dni-fan" style="aspect-ratio:{W}/{H}">{stack}</div>'
             f'<div class="dni-bar"><div class="dni-tabs">{tabs}</div>'
             f'<div class="dni-nav"><button type="button" class="dni-prev" aria-label="Página anterior">&larr;</button>'
