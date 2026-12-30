@@ -501,7 +501,7 @@ def custom_body(p, t, a, homeh):
     svg = _re.sub(r'<text[^>]*><tspan[^>]*>DESPLEGABLE NOMBRES</tspan></text>', "", svg)
     VW, VH = 1920, 11696
     # caja del desplegable (coordenadas del SVG): ancho A4 centrado, ocupa el espacio en blanco del diseño
-    x, y, w, h = (VW - 841) / 2, 5400, 841, 4160
+    x, y, w, h = (VW - 841) / 2, 6280, 841, 3280
     tiles = "".join(f'<img src="{a}img/work/colecciones/svg/desplegable-{i:02d}.webp" alt="" loading="lazy">' for i in range(10))
     box = (f'<div class="col-desplegable" style="left:{x/VW*100:.4f}%;top:{y/VH*100:.4f}%;width:{w/VW*100:.4f}%;height:{h/VH*100:.4f}%">'
            f'<div class="col-desplegable-in" tabindex="0" aria-label="Registro nacional de personas desaparecidas (desplegable)">{tiles}</div></div>')

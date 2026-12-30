@@ -54,7 +54,26 @@ def css(m):
     body += "\n.c-td{mix-blend-mode:multiply}\n.c-td .c-pm{mix-blend-mode:normal}\n.c-qc{mix-blend-mode:normal}\n"
     return "<style>" + body + "</style>"
 src = re.sub(r"<style>(.*?)</style>", css, src, flags=re.S)
+# Illustrator exporta sombras con filtros en espacio de usuario sobre imágenes escaladas: el navegador las recorta.
+# Se envuelve la imagen en un grupo con esa clase para que el filtro use las coordenadas de la mesa de trabajo.
+_st = re.search(r"<style>(.*?)</style>", src, re.S).group(1)
+_fcls = set()
+for _m in re.finditer(r"([^{}]+)\{([^}]*filter:[^}]*)\}", _st):
+    _fcls |= set(re.findall(r"\.(c-[\w-]+)", _m.group(1)))
+def _wrap(m):
+    cls = m.group(1).split()
+    f = [c for c in cls if c in _fcls]
+    if not f: return m.group(0)
+    rest = " ".join(c for c in cls if c not in _fcls)
+    img = m.group(0).replace(f'class="{m.group(1)}"', f'class="{rest}"' if rest else "")
+    return f'<g class="{" ".join(f)}">{img}</g>'
+src = re.sub(r'<image class="([^"]+)"[^>]*/>', _wrap, src)
 src = src.replace("<svg ", '<svg class="col-svg" preserveAspectRatio="xMidYMin meet" ', 1)
+# el afiche (ploteo) se reemplaza por el PDF en alta calidad que pasó Mai (ploteo.webp, 2400 px)
+src = re.sub(r'<image ([^>]*)transform="translate\(485 1230\) scale\(\.5\)"[^>]*/>',
+             lambda m: '<image ' + re.sub(r'(width|height)="[^"]*"\s*', '', m.group(1)) +
+             'x="492.78" y="1238.41" width="920.54" height="1314.18" preserveAspectRatio="xMidYMid meet" xlink:href="{A}img/work/colecciones/svg/ploteo.webp"/>', src)
+
 # achicar cada imagen al tamaño en que se ve (x2 para pantallas retina): la página carga mucho más rápido
 def _scale(tr):
     m = re.search(r"scale\(([\d.]+)(?:\s+([\d.]+))?\)", tr or "")
@@ -65,6 +84,7 @@ for m in re.finditer(r"<image\b([^>]*)/?>", src):
     at = m.group(1)
     w = float(re.search(r'width="([\d.]+)"', at).group(1))
     f = re.search(r'svg/([^"]+)"', at).group(1)
+    if f == "ploteo.webp": continue
     i = re.search(r'id="([^"]+)"', at)
     tr = re.search(r'transform="([^"]+)"', at)
     if i: defs[i.group(1)] = (f, w)
