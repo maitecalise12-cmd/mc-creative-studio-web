@@ -50,6 +50,8 @@ def css(m):
     body = body.replace("font-family: Typeka-Mix, Typeka", "font-family: typeka, monospace; font-weight: 500")
     body = body.replace("font-family: Typeka-Bold, Typeka", "font-family: typeka, monospace; font-weight: 700")
     body = body.replace("font-family: MyriadPro-Regular, 'Myriad Pro'", "font-family: myriad-pro, sans-serif; font-weight: 400")
+    # Illustrator no aísla los grupos de recorte: la textura en multiplicar va en el grupo, no en la imagen recortada
+    body += "\n.c-td{mix-blend-mode:multiply}\n.c-td .c-pm{mix-blend-mode:normal}\n"
     return "<style>" + body + "</style>"
 src = re.sub(r"<style>(.*?)</style>", css, src, flags=re.S)
 src = src.replace("<svg ", '<svg class="col-svg" preserveAspectRatio="xMidYMin meet" ', 1)
