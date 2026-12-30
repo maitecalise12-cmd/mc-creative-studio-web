@@ -360,10 +360,11 @@ footer .credit{opacity:.55;}
 /* Colecciones: DNI que se hojean */
 .dni{position:absolute;left:var(--l);top:var(--t);width:var(--w);line-height:1.2;}
 .dni-fan{position:relative;width:100%;}
-.dni-book{position:absolute;top:0;height:100%;z-index:1;perspective:2600px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;outline:none;}
+.dni-book{position:absolute;top:0;height:100%;z-index:1;transition:left .6s cubic-bezier(.165,.84,.44,1);cursor:pointer;perspective:2600px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;outline:none;}
 .dni-book:active{cursor:grabbing;}
 .dni-book[data-i="1"]{z-index:1}.dni-book[data-i="2"]{z-index:2}.dni-book[data-i="0"]{z-index:3}
 .dni-book.on{z-index:5!important;}
+.dni-book.open{z-index:6!important;cursor:grab;}
 .dni-book:focus-visible{outline:1px solid var(--negro);outline-offset:10px;}
 .dni-move{position:absolute;inset:0;transform-style:preserve-3d;}
 .dni-page{position:absolute;top:0;width:50%;height:100%;background:#fff center/100% 100% no-repeat;box-shadow:0 14px 28px -10px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.12);}
@@ -396,3 +397,8 @@ footer .credit{opacity:.55;}
   .dni-tabs{justify-content:center;}
 }
 .dni-bar button,.dni-book{-webkit-tap-highlight-color:transparent;}
+.dni-cover{position:absolute;box-shadow:0 14px 28px -10px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.12);background:#000;}
+.dni-cover img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s ease;}
+.dni-cover img.on{opacity:1;}
+@media (max-width:650px){.dni-cover{display:none;}}
+.dni-book{pointer-events:none;}.dni-book .dni-page:not(.off),.dni-book.open{pointer-events:auto;}
