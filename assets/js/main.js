@@ -340,7 +340,7 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       s.innerHTML = '<div class="dni-f"><i></i><b></b></div><div class="dni-f dni-b"><i></i><b></b></div>';
       leaf.appendChild(s); strips.push({ el: s, f: s.children[0], bk: s.children[1] });
     }
-    const B = { i: +book.dataset.i, el: book, P, k: 1, anim: null, drag: null };
+    const B = { i: +book.dataset.i, el: book, P, k: 0, anim: null, drag: null, open: false };
     const maxK = () => (P.length % 2 ? (P.length - 1) / 2 : P.length / 2);
     const leftOf = q => (q > 0 ? P[2 * q - 1] : null);
     const rightOf = q => (2 * q < P.length ? P[2 * q] : null);
@@ -398,7 +398,9 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     };
     B.finishNow = () => { if (B.anim) { cancelAnimationFrame(B.anim.raf); const st = B.anim.st; B.anim = null; B.k = st.to; B.rest(); } };
     B.go = dir => {
+      if (!B.open) { if (dir > 0) openBook(B); return; }
       B.finishNow();
+      if (dir < 0 && B.k === 0) return closeBook(B);   // en la tapa, volver = cerrarlo y devolverlo al abanico
       const to = B.k + dir;
       if (to < 0 || to > maxK()) return;
       if (rm.matches) { B.k = to; return B.rest(); }   // movimiento reducido: cambia la página directo
@@ -406,13 +408,16 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       animate(st, 1, TURN, () => { B.k = to; B.rest(); });
     };
     book.addEventListener('keydown', e => {
-      if (e.key === 'ArrowRight') { e.preventDefault(); B.go(1); }
+      if (!B.open && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openBook(B); }
+      else if (e.key === 'Escape' && B.open) { e.preventDefault(); closeBook(B); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); B.go(1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); B.go(-1); }
     });
     book.addEventListener('focus', () => activate(B));
     // arrastrar (mouse o dedo): la hoja sigue al gesto; pasado .22 se completa, si no vuelve
     book.addEventListener('pointerdown', e => {
       if (e.button > 0) return;
+      if (!B.open) return;                            // cerrado: el clic lo lleva al medio y lo abre
       activate(B); B.finishNow();
       B.drag = { x0: e.clientX, y0: e.clientY, st: null, id: e.pointerId };
     });
@@ -437,13 +442,14 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     book.addEventListener('pointerup', release);
     book.addEventListener('pointercancel', release);
     book.addEventListener('dragstart', e => e.preventDefault());
+    book.addEventListener('click', () => { if (!B.open) openBook(B); });
     return B;
   }
 
   const all = [...root.querySelectorAll('.dni-book')].map(Book).sort((x, y) => x.i - y.i);
   function ui() {
     const B = active, m = B.maxK();
-    prev.disabled = B.k <= 0; next.disabled = B.k >= m;
+    prev.disabled = !B.open; next.disabled = B.k >= m;
     count.textContent = `${String(B.k + 1).padStart(2, '0')} / ${String(m + 1).padStart(2, '0')}`;
   }
   function activate(B) {                              // el DNI elegido pasa adelante del abanico
@@ -459,16 +465,26 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   let px = -1, py = -1;
   const under = () => {
-    if (px < 0 || !fine.matches || all.some(B => B.drag || B.anim)) return;
+    if (px < 0 || !fine.matches || all.some(B => B.drag || B.anim || B.open)) return;   // con uno abierto, el resto no se mueve
     const el = document.elementFromPoint(px, py)?.closest('.dni-book');
     if (el) activate(all.find(B => B.el === el));
   };
   root.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { px = e.clientX; py = e.clientY; under(); } });
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { px = e.clientX; py = e.clientY; } }, { passive: true });
   addEventListener('scroll', () => requestAnimationFrame(under), { passive: true });
+  function closeBook(x) {
+    x.finishNow(); x.open = false; x.k = 0; x.el.classList.remove('open'); x.el.style.left = x.el.dataset.slot + '%'; x.rest();
+    if (x === active) ui();
+  }
+  function openBook(B) {                              // pasa al medio y se abre; el que estaba abierto vuelve a su lugar cerrado
+    all.forEach(x => { if (x !== B && x.open) closeBook(x); });
+    activate(B);
+    B.open = true; B.el.classList.add('open'); B.el.style.left = B.el.dataset.mid + '%';
+    if (B.k === 0) B.go(1);
+  }
   prev.addEventListener('click', () => active.go(-1));
   next.addEventListener('click', () => active.go(1));
-  tabs.forEach((t, j) => t.addEventListener('click', () => activate(all[j])));
+  tabs.forEach((t, j) => t.addEventListener('click', () => openBook(all[j])));
   rm.addEventListener?.('change', () => all.forEach(B => { B.finishNow(); B.rest(); }));
   addEventListener('resize', () => all.forEach(B => { if (!B.anim && !B.drag) B.rest(); }));
   const io = new IntersectionObserver(es => {

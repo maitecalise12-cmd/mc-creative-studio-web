@@ -521,10 +521,11 @@ def dni_books(a, top_h):
         k, n, c, x = books[i]
         pages = _j.dumps([f"{a}img/work/colecciones/dni/{k}-{j:02d}.webp" for j in range(c)])
         stack += (f'<div class="dni-book" data-i="{i}" data-pages=\'{pages}\' data-name="{n}" tabindex="0" role="group" '
-                  f'aria-roledescription="libro" aria-label="DNI {n}" style="left:{(x - X) / W * 100:.3f}%;width:{BW / W * 100:.3f}%">'
+                  f'aria-roledescription="libro" aria-label="DNI {n}" data-slot="{(x - X) / W * 100:.3f}" data-mid="{(W - BW) / 2 / W * 100:.3f}" style="left:{(x - X) / W * 100:.3f}%;width:{BW / W * 100:.3f}%">'
                   f'<div class="dni-move"><div class="dni-page dni-l"></div><div class="dni-page dni-r"></div>'
                   f'<div class="dni-leaf" aria-hidden="true"></div></div></div>')
-    cx, cy, cw, ch = 275.304, 5514.4982, 1000 * .4558, 1400 * .4558   # tapa grande de la lámina: muestra la del DNI activo
+    cw, ch = 1000 * .4558 * .8, 1400 * .4558 * .8                     # tapa de la lámina, 80% (pedido de Mai), mismo centro
+    cx, cy = 275.304 + 1000 * .4558 / 2 - cw / 2, 5514.4982 + 1400 * .4558 / 2 - ch / 2
     covers = "".join(f'<img src="{a}img/work/colecciones/dni/{k}-00.webp" alt="" width="886" height="1240" decoding="async"'
                      f'{" class=\'on\'" if i == 0 else ""}>' for i, (k, _, _, _) in enumerate(books))
     cover = (f'<div class="dni-cover" aria-hidden="true" style="left:{cx/1920*100:.4f}%;top:{cy/top_h*100:.4f}%;'
@@ -533,7 +534,7 @@ def dni_books(a, top_h):
             f'<div class="dni-fan" style="aspect-ratio:{W}/{H}">{stack}</div>'
             f'<div class="dni-bar"><div class="dni-tabs">{tabs}</div>'
             f'<div class="dni-nav"><button type="button" class="dni-prev" aria-label="Página anterior">&larr;</button>'
-            f'<span class="dni-count" aria-live="polite">02 / 05</span>'
+            f'<span class="dni-count" aria-live="polite">01 / 05</span>'
             f'<button type="button" class="dni-next" aria-label="Página siguiente">&rarr;</button></div></div></div>')
 
 
