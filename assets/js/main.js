@@ -323,148 +323,144 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
 (() => {
   const root = document.querySelector('.dni');
   if (!root) return;
-  const books = JSON.parse(root.dataset.pages), names = JSON.parse(root.dataset.names);
-  const book = root.querySelector('.dni-book'), move = root.querySelector('.dni-move');
-  const L = root.querySelector('.dni-l'), R = root.querySelector('.dni-r'), leaf = root.querySelector('.dni-leaf');
   const prev = root.querySelector('.dni-prev'), next = root.querySelector('.dni-next'), count = root.querySelector('.dni-count');
   const tabs = [...root.querySelectorAll('.dni-tab')];
   const rm = matchMedia('(prefers-reduced-motion: reduce)');
   const N = 24, TURN = 690, COMMIT = .22, PI = Math.PI;
-  let b = 0, P = books[0], k = 0, anim = null;
-
-  const strips = [];
-  for (let j = 0; j < N; j++) {
-    const s = document.createElement('div'); s.className = 'dni-s';
-    s.innerHTML = '<div class="dni-f"><i></i><b></b></div><div class="dni-f dni-b"><i></i><b></b></div>';
-    leaf.appendChild(s); strips.push({ el: s, f: s.children[0], bk: s.children[1] });
-  }
-  leaf.style.display = 'none';
-
-  const maxK = () => (P.length % 2 ? (P.length - 1) / 2 : P.length / 2);
-  const leftOf = q => (q > 0 ? P[2 * q - 1] : null);
-  const rightOf = q => (2 * q < P.length ? P[2 * q] : null);
-  const shift = q => (!leftOf(q) ? -.25 : !rightOf(q) ? .25 : 0);      // libro cerrado: centrado
-  const setPage = (el, src) => { el.classList.toggle('off', !src); el.style.backgroundImage = src ? `url("${src}")` : ''; };
   const easeIO = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const preload = list => list.forEach(u => { const i = new Image(); i.decoding = 'async'; i.src = u; });
+  let active = null;
 
-  function ui() {
-    const m = maxK();
-    prev.disabled = k <= 0; next.disabled = k >= m;
-    count.textContent = `${String(k + 1).padStart(2, '0')} / ${String(m + 1).padStart(2, '0')}`;
-    book.setAttribute('aria-label', `DNI ${names[b]}, vista ${k + 1} de ${m + 1}`);
+  function Book(book) {
+    const P = JSON.parse(book.dataset.pages), name = book.dataset.name;
+    const move = book.querySelector('.dni-move'), L = book.querySelector('.dni-l'), R = book.querySelector('.dni-r'), leaf = book.querySelector('.dni-leaf');
+    const strips = [];
+    for (let j = 0; j < N; j++) {
+      const s = document.createElement('div'); s.className = 'dni-s';
+      s.innerHTML = '<div class="dni-f"><i></i><b></b></div><div class="dni-f dni-b"><i></i><b></b></div>';
+      leaf.appendChild(s); strips.push({ el: s, f: s.children[0], bk: s.children[1] });
+    }
+    const B = { i: +book.dataset.i, el: book, P, k: 1, anim: null, drag: null };
+    const maxK = () => (P.length % 2 ? (P.length - 1) / 2 : P.length / 2);
+    const leftOf = q => (q > 0 ? P[2 * q - 1] : null);
+    const rightOf = q => (2 * q < P.length ? P[2 * q] : null);
+    const shift = q => (!leftOf(q) ? -.25 : !rightOf(q) ? .25 : 0);     // libro cerrado: centrado en su lugar
+    const setPage = (el, src) => { el.classList.toggle('off', !src); el.style.backgroundImage = src ? `url("${src}")` : ''; };
+    B.maxK = maxK;
+    B.label = () => book.setAttribute('aria-label', `DNI ${name}, vista ${B.k + 1} de ${maxK() + 1}`);
+    B.rest = () => {                                   // estado quieto: solo imágenes, sin tiras ni bucle
+      leaf.style.display = 'none';
+      setPage(L, leftOf(B.k)); setPage(R, rightOf(B.k));
+      move.style.transform = `translateX(${shift(B.k) * 100}%)`;
+      B.label(); if (B === active) ui();
+    };
+    const begin = dir => {
+      const from = B.k, to = B.k + dir;
+      const front = dir > 0 ? P[2 * from] : P[2 * to], back = dir > 0 ? P[2 * from + 1] : P[2 * to + 1];
+      setPage(L, dir > 0 ? leftOf(from) : leftOf(to)); setPage(R, dir > 0 ? rightOf(to) : rightOf(from));
+      const W = book.getBoundingClientRect().width / 2, w = W / N;
+      strips.forEach((s, j) => {
+        s.el.style.width = `${w + .7}px`;
+        s.f.style.backgroundImage = `url("${front}")`; s.f.style.backgroundSize = `${W}px 100%`; s.f.style.backgroundPosition = `${-j * w}px 0`;
+        s.bk.style.backgroundImage = back ? `url("${back}")` : 'none'; s.bk.style.backgroundSize = `${W}px 100%`;
+        s.bk.style.backgroundPosition = `${-(W - (j + 1) * w)}px 0`;
+      });
+      leaf.style.display = '';
+      return { dir, from, to, W, w, u: 0 };
+    };
+    const draw = (st, u) => {
+      st.u = u;
+      const sinT = Math.sin(PI * u);
+      let x = 0, z = 0;
+      strips.forEach((s, j) => {
+        const sc = (j + .5) / N;
+        let a = -PI * u - .88 * sinT * Math.sin(PI * sc) + .22 * sinT * Math.sin(2 * PI * sc);
+        if (st.dir < 0) a = -PI - a;                  // vuelta hacia atrás: el mismo gesto, espejado
+        s.el.style.transform = `translate3d(${x}px,0,${z}px) rotateY(${a}rad)`;
+        x += st.w * Math.cos(a); z -= st.w * Math.sin(a);   // la próxima bisagra va donde termina esta tira
+        const c = Math.abs(Math.cos(a)), shade = (1 - c) * .5, gloss = .3 * Math.pow(Math.max(0, Math.sin(-a) * c * 2), 4);
+        s.f.firstChild.style.opacity = s.bk.firstChild.style.opacity = shade.toFixed(3);
+        s.f.lastChild.style.opacity = s.bk.lastChild.style.opacity = gloss.toFixed(3);
+      });
+      const s0 = shift(st.from), s1 = shift(st.to);
+      move.style.transform = `translateX(${(s0 + (s1 - s0) * easeIO(u)) * 100}%)`;
+    };
+    const animate = (st, target, ms, done) => {
+      cancelAnimationFrame(B.anim?.raf || 0);
+      const u0 = st.u, t0 = performance.now();
+      B.anim = { st, raf: 0 };
+      const step = now => {
+        const p = Math.min(1, (now - t0) / ms), u = u0 + (target - u0) * easeIO(p);
+        draw(st, u);
+        if (p < 1) B.anim.raf = requestAnimationFrame(step); else { B.anim = null; done(); }
+      };
+      B.anim.raf = requestAnimationFrame(step);
+    };
+    B.finishNow = () => { if (B.anim) { cancelAnimationFrame(B.anim.raf); const st = B.anim.st; B.anim = null; B.k = st.to; B.rest(); } };
+    B.go = dir => {
+      B.finishNow();
+      const to = B.k + dir;
+      if (to < 0 || to > maxK()) return;
+      if (rm.matches) { B.k = to; return B.rest(); }   // movimiento reducido: cambia la página directo
+      const st = begin(dir); draw(st, 0);
+      animate(st, 1, TURN, () => { B.k = to; B.rest(); });
+    };
+    book.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); B.go(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); B.go(-1); }
+    });
+    book.addEventListener('focus', () => activate(B));
+    // arrastrar (mouse o dedo): la hoja sigue al gesto; pasado .22 se completa, si no vuelve
+    book.addEventListener('pointerdown', e => {
+      if (e.button > 0) return;
+      activate(B); B.finishNow();
+      B.drag = { x0: e.clientX, y0: e.clientY, st: null, id: e.pointerId };
+    });
+    book.addEventListener('pointermove', e => {
+      const d = B.drag; if (!d || e.pointerId !== d.id) return;
+      const dx = e.clientX - d.x0, dy = e.clientY - d.y0;
+      if (!d.st) {
+        if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) { if (Math.abs(dy) > 12) B.drag = null; return; }
+        const dir = dx < 0 ? 1 : -1, to = B.k + dir;
+        if (to < 0 || to > maxK() || rm.matches) { B.drag = null; return; }
+        book.setPointerCapture(e.pointerId);
+        d.st = begin(dir);
+      }
+      draw(d.st, Math.max(0, Math.min(1, (-dx * d.st.dir) / (d.st.W * 1.4))));
+    });
+    const release = e => {
+      const d = B.drag; if (!d || e.pointerId !== d.id) return;
+      B.drag = null; const st = d.st; if (!st) return;
+      const ok = st.u > COMMIT;
+      animate(st, ok ? 1 : 0, Math.max(160, TURN * (ok ? 1 - st.u : st.u)), () => { if (ok) B.k = st.to; B.rest(); });
+    };
+    book.addEventListener('pointerup', release);
+    book.addEventListener('pointercancel', release);
+    book.addEventListener('dragstart', e => e.preventDefault());
+    return B;
   }
-  function rest() {                                   // estado quieto: solo imágenes, sin tiras ni bucle
-    leaf.style.display = 'none';
-    setPage(L, leftOf(k)); setPage(R, rightOf(k));
-    move.style.transform = `translateX(${shift(k) * 100}%)`;
+
+  const all = [...root.querySelectorAll('.dni-book')].map(Book).sort((x, y) => x.i - y.i);
+  function ui() {
+    const B = active, m = B.maxK();
+    prev.disabled = B.k <= 0; next.disabled = B.k >= m;
+    count.textContent = `${String(B.k + 1).padStart(2, '0')} / ${String(m + 1).padStart(2, '0')}`;
+  }
+  function activate(B) {                              // el DNI elegido pasa adelante del abanico
+    if (active === B) return;
+    active = B;
+    all.forEach(x => x.el.classList.toggle('on', x === B));
+    tabs.forEach((t, j) => t.setAttribute('aria-pressed', String(j === B.i)));
     ui();
   }
-
-  // arma la hoja que gira. dir +1: la hoja derecha pasa a la izquierda; -1: al revés
-  function begin(dir) {
-    const from = k, to = k + dir;
-    const front = dir > 0 ? P[2 * from] : P[2 * to], back = dir > 0 ? P[2 * from + 1] : P[2 * to + 1];
-    setPage(L, dir > 0 ? leftOf(from) : leftOf(to)); setPage(R, dir > 0 ? rightOf(to) : rightOf(from));
-    const W = book.getBoundingClientRect().width / 2, w = W / N;
-    strips.forEach((s, j) => {
-      s.el.style.width = `${w + .7}px`;
-      s.f.style.backgroundImage = `url("${front}")`; s.f.style.backgroundSize = `${W}px 100%`; s.f.style.backgroundPosition = `${-j * w}px 0`;
-      s.bk.style.backgroundImage = back ? `url("${back}")` : 'none'; s.bk.style.backgroundSize = `${W}px 100%`;
-      s.bk.style.backgroundPosition = `${-(W - (j + 1) * w)}px 0`;
-    });
-    leaf.style.display = '';
-    return { dir, from, to, W, w, u: 0 };
-  }
-  function draw(st, u) {
-    st.u = u;
-    const sinT = Math.sin(PI * u);
-    let x = 0, z = 0;
-    strips.forEach((s, j) => {
-      const sc = (j + .5) / N;
-      let a = -PI * u - .88 * sinT * Math.sin(PI * sc) + .22 * sinT * Math.sin(2 * PI * sc);
-      if (st.dir < 0) a = -PI - a;                    // vuelta hacia atrás: el mismo gesto, espejado
-      s.el.style.transform = `translate3d(${x}px,0,${z}px) rotateY(${a}rad)`;
-      x += st.w * Math.cos(a); z -= st.w * Math.sin(a);  // la próxima bisagra va donde termina esta tira
-      const c = Math.abs(Math.cos(a)), shade = (1 - c) * .5, gloss = .3 * Math.pow(Math.max(0, Math.sin(-a) * c * 2), 4);
-      s.f.firstChild.style.opacity = s.bk.firstChild.style.opacity = shade.toFixed(3);
-      s.f.lastChild.style.opacity = s.bk.lastChild.style.opacity = gloss.toFixed(3);
-    });
-    const s0 = shift(st.from), s1 = shift(st.to);
-    move.style.transform = `translateX(${(s0 + (s1 - s0) * easeIO(u)) * 100}%)`;
-  }
-  function animate(st, target, ms, done) {
-    cancelAnimationFrame(anim?.raf || 0);
-    const u0 = st.u, t0 = performance.now();
-    anim = { st, raf: 0 };
-    const step = now => {
-      const p = Math.min(1, (now - t0) / ms), u = u0 + (target - u0) * easeIO(p);
-      draw(st, u);
-      if (p < 1) anim.raf = requestAnimationFrame(step); else { anim = null; done(); }
-    };
-    anim.raf = requestAnimationFrame(step);
-  }
-  function finishNow() { if (anim) { cancelAnimationFrame(anim.raf); const st = anim.st; anim = null; k = st.to; rest(); } }
-
-  function go(dir) {
-    finishNow();
-    const to = k + dir;
-    if (to < 0 || to > maxK()) return;
-    if (rm.matches) { k = to; return rest(); }       // movimiento reducido: cambia la página directo
-    const st = begin(dir);
-    draw(st, 0);
-    animate(st, 1, TURN, () => { k = to; rest(); });
-  }
-  prev.addEventListener('click', () => go(-1));
-  next.addEventListener('click', () => go(1));
-  book.addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
-  });
-
-  // arrastrar (mouse o dedo): la hoja sigue al gesto; pasado .22 se completa, si no vuelve
-  let drag = null;
-  book.addEventListener('pointerdown', e => {
-    if (e.button > 0) return;
-    finishNow();
-    drag = { x0: e.clientX, y0: e.clientY, st: null, id: e.pointerId };
-  });
-  book.addEventListener('pointermove', e => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
-    if (!drag.st) {
-      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) { if (Math.abs(dy) > 12) drag = null; return; }
-      const dir = dx < 0 ? 1 : -1, to = k + dir;
-      if (to < 0 || to > maxK() || rm.matches) { drag = null; return; }
-      book.setPointerCapture(e.pointerId);
-      drag.st = begin(dir);
-    }
-    const u = Math.max(0, Math.min(1, (-dx * drag.st.dir) / (drag.st.W * 1.4)));
-    draw(drag.st, u);
-  });
-  const release = e => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const st = drag.st; drag = null;
-    if (!st) return;
-    const ok = st.u > COMMIT;
-    animate(st, ok ? 1 : 0, Math.max(160, TURN * (ok ? 1 - st.u : st.u)), () => { if (ok) k = st.to; rest(); });
-  };
-  book.addEventListener('pointerup', release);
-  book.addEventListener('pointercancel', release);
-  book.addEventListener('dragstart', e => e.preventDefault());
-
-  tabs.forEach((t, i) => t.addEventListener('click', () => {
-    if (i === b) return;
-    finishNow(); b = i; P = books[i]; k = 0;
-    tabs.forEach((x, j) => x.setAttribute('aria-pressed', String(j === i)));
-    preload(P); rest();
-  }));
-  rm.addEventListener?.('change', () => { finishNow(); rest(); });
-  addEventListener('resize', () => { if (!anim && !drag) rest(); });
-
+  prev.addEventListener('click', () => active.go(-1));
+  next.addEventListener('click', () => active.go(1));
+  tabs.forEach((t, j) => t.addEventListener('click', () => activate(all[j])));
+  rm.addEventListener?.('change', () => all.forEach(B => { B.finishNow(); B.rest(); }));
+  addEventListener('resize', () => all.forEach(B => { if (!B.anim && !B.drag) B.rest(); }));
   const io = new IntersectionObserver(es => {
-    if (es.some(x => x.isIntersecting)) { io.disconnect(); preload(P); setTimeout(() => books.forEach(preload), 1500); }
+    if (es.some(x => x.isIntersecting)) { io.disconnect(); all.forEach(B => preload(B.P)); }
   }, { rootMargin: '900px 0px' });
   io.observe(root);
-  rest();
+  activate(all[0]); all.forEach(B => B.rest());
 })();

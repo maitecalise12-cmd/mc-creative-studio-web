@@ -510,20 +510,25 @@ def glyph_titles(a, top_h):
 
 
 def dni_books(a, top_h):
-    """Colecciones: los tres DNI como libritos que se hojean (pase de página por tiras, ver main.js)."""
-    books = [("mundial", "Mundial 1978", 7), ("censura", "Censura cultural", 8), ("malvinas", "Malvinas", 8)]
-    x, y, w, h = 504, 5514, 912, 638            # pliego abierto: 2 páginas de 456 x 638 (mismo alto que la tapa original)
-    tabs = "".join(f'<button type="button" class="dni-tab" data-book="{i}" aria-pressed="{str(i == 0).lower()}">{n}</button>'
-                   for i, (_, n, _) in enumerate(books))
-    data = [[f"{a}img/work/colecciones/dni/{k}-{j:02d}.webp" for j in range(c)] for k, _, c in books]
+    """Colecciones: los tres DNI en abanico (como en la lámina); cada uno se hojea (pase de página por tiras, ver main.js)."""
     import json as _j
-    return (f'<div class="dni" data-pages=\'{_j.dumps(data)}\' data-names=\'{_j.dumps([n for _, n, _ in books])}\' '
-            f'style="--l:{x/1920*100:.4f}%;--t:{y/top_h*100:.4f}%;--w:{w/1920*100:.4f}%;--h:{h/top_h*100:.4f}%">'
-            f'<div class="dni-book" tabindex="0" role="group" aria-roledescription="libro" aria-label="DNI {books[0][1]}">'
-            f'<div class="dni-move"><div class="dni-page dni-l"></div><div class="dni-page dni-r"></div><div class="dni-leaf" aria-hidden="true"></div></div></div>'
+    books = [("mundial", "Mundial 1978", 8, 969), ("censura", "Censura cultural", 8, 1205), ("malvinas", "Malvinas", 8, 1104)]
+    X, Y, W, H, BW = 969, 5645, 776, 377, 540     # caja del abanico y ancho de cada pliego abierto (unidades del SVG)
+    tabs = "".join(f'<button type="button" class="dni-tab" data-book="{i}" aria-pressed="{str(i == 0).lower()}">{n}</button>'
+                   for i, (_, n, _, _) in enumerate(books))
+    stack = ""
+    for i in (1, 2, 0):                              # orden de apilado de la lámina: Censura atrás, Malvinas, Mundial adelante
+        k, n, c, x = books[i]
+        pages = _j.dumps([f"{a}img/work/colecciones/dni/{k}-{j:02d}.webp" for j in range(c)])
+        stack += (f'<div class="dni-book" data-i="{i}" data-pages=\'{pages}\' data-name="{n}" tabindex="0" role="group" '
+                  f'aria-roledescription="libro" aria-label="DNI {n}" style="left:{(x - X) / W * 100:.3f}%;width:{BW / W * 100:.3f}%">'
+                  f'<div class="dni-move"><div class="dni-page dni-l"></div><div class="dni-page dni-r"></div>'
+                  f'<div class="dni-leaf" aria-hidden="true"></div></div></div>')
+    return (f'<div class="dni" style="--l:{X/1920*100:.4f}%;--t:{Y/top_h*100:.4f}%;--w:{W/1920*100:.4f}%">'
+            f'<div class="dni-fan" style="aspect-ratio:{W}/{H}">{stack}</div>'
             f'<div class="dni-bar"><div class="dni-tabs">{tabs}</div>'
             f'<div class="dni-nav"><button type="button" class="dni-prev" aria-label="Página anterior">&larr;</button>'
-            f'<span class="dni-count" aria-live="polite">01 / 04</span>'
+            f'<span class="dni-count" aria-live="polite">02 / 05</span>'
             f'<button type="button" class="dni-next" aria-label="Página siguiente">&rarr;</button></div></div></div>')
 
 
@@ -542,7 +547,7 @@ def custom_body(p, t, a, homeh):
     # En el medio va el desplegable entero, que se recorre con el scroll de la página (sin scroll propio).
     TOP, BOT = 6230, 9600
     # los DNI estáticos (tapa Mundial + 3 pliegos en abanico) se reemplazan por el libro que se hojea
-    svg = re.sub(r'<image[^>]*/svg/e(?:17|18|20|38)\.webp"\s*/>', '', svg)
+    svg = re.sub(r'<image[^>]*/svg/e(?:17|20|38)\.webp"\s*/>', '', svg)
     svg_top = svg.replace('viewBox="0 0 1920 11696"', f'viewBox="0 0 {VW} {TOP}"', 1)
     svg_bot = (f'<svg class="col-svg" viewBox="0 {BOT} {VW} {VH - BOT}" preserveAspectRatio="xMidYMin meet" '
                f'xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true">'

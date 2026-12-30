@@ -359,8 +359,11 @@ footer .credit{opacity:.55;}
 .col-glyph{position:absolute;display:block;cursor:default;}
 /* Colecciones: DNI que se hojean */
 .dni{position:absolute;left:var(--l);top:var(--t);width:var(--w);line-height:1.2;}
-.dni-book{position:relative;width:100%;aspect-ratio:912/638;perspective:2600px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;outline:none;}
+.dni-fan{position:relative;width:100%;}
+.dni-book{position:absolute;top:0;height:100%;z-index:1;perspective:2600px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;outline:none;}
 .dni-book:active{cursor:grabbing;}
+.dni-book[data-i="1"]{z-index:1}.dni-book[data-i="2"]{z-index:2}.dni-book[data-i="0"]{z-index:3}
+.dni-book.on{z-index:5!important;}
 .dni-book:focus-visible{outline:1px solid var(--negro);outline-offset:10px;}
 .dni-move{position:absolute;inset:0;transform-style:preserve-3d;}
 .dni-page{position:absolute;top:0;width:50%;height:100%;background:#fff center/100% 100% no-repeat;box-shadow:0 14px 28px -10px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.12);}
