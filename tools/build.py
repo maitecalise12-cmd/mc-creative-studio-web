@@ -524,7 +524,12 @@ def dni_books(a, top_h):
                   f'aria-roledescription="libro" aria-label="DNI {n}" style="left:{(x - X) / W * 100:.3f}%;width:{BW / W * 100:.3f}%">'
                   f'<div class="dni-move"><div class="dni-page dni-l"></div><div class="dni-page dni-r"></div>'
                   f'<div class="dni-leaf" aria-hidden="true"></div></div></div>')
-    return (f'<div class="dni" style="--l:{X/1920*100:.4f}%;--t:{Y/top_h*100:.4f}%;--w:{W/1920*100:.4f}%">'
+    cx, cy, cw, ch = 275.304, 5514.4982, 1000 * .4558, 1400 * .4558   # tapa grande de la lámina: muestra la del DNI activo
+    covers = "".join(f'<img src="{a}img/work/colecciones/dni/{k}-00.webp" alt="" width="886" height="1240" decoding="async"'
+                     f'{" class=\'on\'" if i == 0 else ""}>' for i, (k, _, _, _) in enumerate(books))
+    cover = (f'<div class="dni-cover" aria-hidden="true" style="left:{cx/1920*100:.4f}%;top:{cy/top_h*100:.4f}%;'
+             f'width:{cw/1920*100:.4f}%;height:{ch/top_h*100:.4f}%">{covers}</div>')
+    return cover + (f'<div class="dni" style="--l:{X/1920*100:.4f}%;--t:{Y/top_h*100:.4f}%;--w:{W/1920*100:.4f}%">'
             f'<div class="dni-fan" style="aspect-ratio:{W}/{H}">{stack}</div>'
             f'<div class="dni-bar"><div class="dni-tabs">{tabs}</div>'
             f'<div class="dni-nav"><button type="button" class="dni-prev" aria-label="Página anterior">&larr;</button>'
@@ -547,7 +552,7 @@ def custom_body(p, t, a, homeh):
     # En el medio va el desplegable entero, que se recorre con el scroll de la página (sin scroll propio).
     TOP, BOT = 6230, 9600
     # los DNI estáticos (tapa Mundial + 3 pliegos en abanico) se reemplazan por el libro que se hojea
-    svg = re.sub(r'<image[^>]*/svg/e(?:17|20|38)\.webp"\s*/>', '', svg)
+    svg = re.sub(r'<image[^>]*/svg/e(?:17|18|20|38)\.webp"\s*/>', '', svg)
     svg_top = svg.replace('viewBox="0 0 1920 11696"', f'viewBox="0 0 {VW} {TOP}"', 1)
     svg_bot = (f'<svg class="col-svg" viewBox="0 {BOT} {VW} {VH - BOT}" preserveAspectRatio="xMidYMin meet" '
                f'xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true">'

@@ -451,8 +451,21 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     active = B;
     all.forEach(x => x.el.classList.toggle('on', x === B));
     tabs.forEach((t, j) => t.setAttribute('aria-pressed', String(j === B.i)));
+    covers.forEach((c, j) => c.classList.toggle('on', j === B.i));
     ui();
   }
+  // el DNI que toca el cursor pasa adelante y la tapa grande muestra la suya (también al scrollear con el mouse quieto)
+  const covers = [...document.querySelectorAll('.dni-cover img')];
+  const fine = matchMedia('(hover: hover) and (pointer: fine)');
+  let px = -1, py = -1;
+  const under = () => {
+    if (px < 0 || !fine.matches || all.some(B => B.drag || B.anim)) return;
+    const el = document.elementFromPoint(px, py)?.closest('.dni-book');
+    if (el) activate(all.find(B => B.el === el));
+  };
+  root.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { px = e.clientX; py = e.clientY; under(); } });
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { px = e.clientX; py = e.clientY; } }, { passive: true });
+  addEventListener('scroll', () => requestAnimationFrame(under), { passive: true });
   prev.addEventListener('click', () => active.go(-1));
   next.addEventListener('click', () => active.go(1));
   tabs.forEach((t, j) => t.addEventListener('click', () => activate(all[j])));
