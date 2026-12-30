@@ -317,3 +317,154 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
   document.addEventListener('visibilitychange', () => { if (document.hidden) glyphs.forEach(g => g.clear()); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) texts.forEach(el => el._sc && resolve(el._sc)); });
 })();
+
+/* Colecciones: los DNI se hojean. La hoja que gira se parte en 24 tiras verticales; cada tira lleva el frente
+   y el dorso de su franja, y su ángulo sale de  a = -πt − .88·sin(πt)·sin(πs) + .22·sin(πt)·sin(2πs)  */
+(() => {
+  const root = document.querySelector('.dni');
+  if (!root) return;
+  const books = JSON.parse(root.dataset.pages), names = JSON.parse(root.dataset.names);
+  const book = root.querySelector('.dni-book'), move = root.querySelector('.dni-move');
+  const L = root.querySelector('.dni-l'), R = root.querySelector('.dni-r'), leaf = root.querySelector('.dni-leaf');
+  const prev = root.querySelector('.dni-prev'), next = root.querySelector('.dni-next'), count = root.querySelector('.dni-count');
+  const tabs = [...root.querySelectorAll('.dni-tab')];
+  const rm = matchMedia('(prefers-reduced-motion: reduce)');
+  const N = 24, TURN = 690, COMMIT = .22, PI = Math.PI;
+  let b = 0, P = books[0], k = 0, anim = null;
+
+  const strips = [];
+  for (let j = 0; j < N; j++) {
+    const s = document.createElement('div'); s.className = 'dni-s';
+    s.innerHTML = '<div class="dni-f"><i></i><b></b></div><div class="dni-f dni-b"><i></i><b></b></div>';
+    leaf.appendChild(s); strips.push({ el: s, f: s.children[0], bk: s.children[1] });
+  }
+  leaf.style.display = 'none';
+
+  const maxK = () => (P.length % 2 ? (P.length - 1) / 2 : P.length / 2);
+  const leftOf = q => (q > 0 ? P[2 * q - 1] : null);
+  const rightOf = q => (2 * q < P.length ? P[2 * q] : null);
+  const shift = q => (!leftOf(q) ? -.25 : !rightOf(q) ? .25 : 0);      // libro cerrado: centrado
+  const setPage = (el, src) => { el.classList.toggle('off', !src); el.style.backgroundImage = src ? `url("${src}")` : ''; };
+  const easeIO = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const preload = list => list.forEach(u => { const i = new Image(); i.decoding = 'async'; i.src = u; });
+
+  function ui() {
+    const m = maxK();
+    prev.disabled = k <= 0; next.disabled = k >= m;
+    count.textContent = `${String(k + 1).padStart(2, '0')} / ${String(m + 1).padStart(2, '0')}`;
+    book.setAttribute('aria-label', `DNI ${names[b]}, vista ${k + 1} de ${m + 1}`);
+  }
+  function rest() {                                   // estado quieto: solo imágenes, sin tiras ni bucle
+    leaf.style.display = 'none';
+    setPage(L, leftOf(k)); setPage(R, rightOf(k));
+    move.style.transform = `translateX(${shift(k) * 100}%)`;
+    ui();
+  }
+
+  // arma la hoja que gira. dir +1: la hoja derecha pasa a la izquierda; -1: al revés
+  function begin(dir) {
+    const from = k, to = k + dir;
+    const front = dir > 0 ? P[2 * from] : P[2 * to], back = dir > 0 ? P[2 * from + 1] : P[2 * to + 1];
+    setPage(L, dir > 0 ? leftOf(from) : leftOf(to)); setPage(R, dir > 0 ? rightOf(to) : rightOf(from));
+    const W = book.getBoundingClientRect().width / 2, w = W / N;
+    strips.forEach((s, j) => {
+      s.el.style.width = `${w + .7}px`;
+      s.f.style.backgroundImage = `url("${front}")`; s.f.style.backgroundSize = `${W}px 100%`; s.f.style.backgroundPosition = `${-j * w}px 0`;
+      s.bk.style.backgroundImage = back ? `url("${back}")` : 'none'; s.bk.style.backgroundSize = `${W}px 100%`;
+      s.bk.style.backgroundPosition = `${-(W - (j + 1) * w)}px 0`;
+    });
+    leaf.style.display = '';
+    return { dir, from, to, W, w, u: 0 };
+  }
+  function draw(st, u) {
+    st.u = u;
+    const sinT = Math.sin(PI * u);
+    let x = 0, z = 0;
+    strips.forEach((s, j) => {
+      const sc = (j + .5) / N;
+      let a = -PI * u - .88 * sinT * Math.sin(PI * sc) + .22 * sinT * Math.sin(2 * PI * sc);
+      if (st.dir < 0) a = -PI - a;                    // vuelta hacia atrás: el mismo gesto, espejado
+      s.el.style.transform = `translate3d(${x}px,0,${z}px) rotateY(${a}rad)`;
+      x += st.w * Math.cos(a); z -= st.w * Math.sin(a);  // la próxima bisagra va donde termina esta tira
+      const c = Math.abs(Math.cos(a)), shade = (1 - c) * .5, gloss = .3 * Math.pow(Math.max(0, Math.sin(-a) * c * 2), 4);
+      s.f.firstChild.style.opacity = s.bk.firstChild.style.opacity = shade.toFixed(3);
+      s.f.lastChild.style.opacity = s.bk.lastChild.style.opacity = gloss.toFixed(3);
+    });
+    const s0 = shift(st.from), s1 = shift(st.to);
+    move.style.transform = `translateX(${(s0 + (s1 - s0) * easeIO(u)) * 100}%)`;
+  }
+  function animate(st, target, ms, done) {
+    cancelAnimationFrame(anim?.raf || 0);
+    const u0 = st.u, t0 = performance.now();
+    anim = { st, raf: 0 };
+    const step = now => {
+      const p = Math.min(1, (now - t0) / ms), u = u0 + (target - u0) * easeIO(p);
+      draw(st, u);
+      if (p < 1) anim.raf = requestAnimationFrame(step); else { anim = null; done(); }
+    };
+    anim.raf = requestAnimationFrame(step);
+  }
+  function finishNow() { if (anim) { cancelAnimationFrame(anim.raf); const st = anim.st; anim = null; k = st.to; rest(); } }
+
+  function go(dir) {
+    finishNow();
+    const to = k + dir;
+    if (to < 0 || to > maxK()) return;
+    if (rm.matches) { k = to; return rest(); }       // movimiento reducido: cambia la página directo
+    const st = begin(dir);
+    draw(st, 0);
+    animate(st, 1, TURN, () => { k = to; rest(); });
+  }
+  prev.addEventListener('click', () => go(-1));
+  next.addEventListener('click', () => go(1));
+  book.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+  });
+
+  // arrastrar (mouse o dedo): la hoja sigue al gesto; pasado .22 se completa, si no vuelve
+  let drag = null;
+  book.addEventListener('pointerdown', e => {
+    if (e.button > 0) return;
+    finishNow();
+    drag = { x0: e.clientX, y0: e.clientY, st: null, id: e.pointerId };
+  });
+  book.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+    if (!drag.st) {
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) { if (Math.abs(dy) > 12) drag = null; return; }
+      const dir = dx < 0 ? 1 : -1, to = k + dir;
+      if (to < 0 || to > maxK() || rm.matches) { drag = null; return; }
+      book.setPointerCapture(e.pointerId);
+      drag.st = begin(dir);
+    }
+    const u = Math.max(0, Math.min(1, (-dx * drag.st.dir) / (drag.st.W * 1.4)));
+    draw(drag.st, u);
+  });
+  const release = e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const st = drag.st; drag = null;
+    if (!st) return;
+    const ok = st.u > COMMIT;
+    animate(st, ok ? 1 : 0, Math.max(160, TURN * (ok ? 1 - st.u : st.u)), () => { if (ok) k = st.to; rest(); });
+  };
+  book.addEventListener('pointerup', release);
+  book.addEventListener('pointercancel', release);
+  book.addEventListener('dragstart', e => e.preventDefault());
+
+  tabs.forEach((t, i) => t.addEventListener('click', () => {
+    if (i === b) return;
+    finishNow(); b = i; P = books[i]; k = 0;
+    tabs.forEach((x, j) => x.setAttribute('aria-pressed', String(j === i)));
+    preload(P); rest();
+  }));
+  rm.addEventListener?.('change', () => { finishNow(); rest(); });
+  addEventListener('resize', () => { if (!anim && !drag) rest(); });
+
+  const io = new IntersectionObserver(es => {
+    if (es.some(x => x.isIntersecting)) { io.disconnect(); preload(P); setTimeout(() => books.forEach(preload), 1500); }
+  }, { rootMargin: '900px 0px' });
+  io.observe(root);
+  rest();
+})();
