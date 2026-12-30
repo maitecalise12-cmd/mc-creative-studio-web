@@ -74,8 +74,9 @@ PROJECTS = [
    about="Buscábamos un sistema visual coherente, capaz de adaptarse a los distintos universos de la comunicación. Una estética fina y delicada, donde se destaquen la precisión y la sutileza, sin perder presencia como marca.",
    did=["Monograma y construcción del logo", "Paleta cromática y tipografías", "Elementos gráficos", "Aplicaciones"])),
 ]
+import fuego_lamina
 
-FUEGO = dict(slug="fuego-nativo", title="Fuego Nativo", images=15, video=dict(after=0, src="motion.mp4", poster="motion_poster.jpg"),
+FUEGO = dict(slug="fuego-nativo", title="Fuego Nativo", images=15, video=dict(after=0, src="motion.mp4", poster="motion_poster.jpg"), lamina="fuego",
   en=dict(cat="Branding · Web · Campaign", kind="Event identity",
    intro="Identity, website and campaign for Fuego Nativo, a four-day festival of food cooked over the fire in Palermo Soho.",
    about="Fuego Nativo invites people to enjoy good food, discover new combinations and spend time around the embers. We built a warm, illustrated and loud identity, and took it everywhere the festival had to be: the web, the street, social media and the merch.",
@@ -604,7 +605,7 @@ def case(t, k):
 {header(t, a, homeh, alt_en, alt_es, solid=True)}
 
 <main id="top">
-{custom_body(p, t, a, homeh) if p.get("custom") else std_body}
+{fuego_lamina.body(p, t, a, (homeh + "#work", ARROW_NW)) if p.get("lamina") else custom_body(p, t, a, homeh) if p.get("custom") else std_body}
 
   <section class="rojo halo sec">
     <div class="wrap">
