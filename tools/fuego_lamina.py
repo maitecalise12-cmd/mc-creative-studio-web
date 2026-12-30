@@ -49,8 +49,8 @@ def body(p, t, a, back):
       <div class="fn-logo"><img src="{d}logo.webp" alt="Fuego Nativo"></div>
       <canvas class="fn-brasas" aria-hidden="true"></canvas>
     </section>
-    <section class="fn-calle">{calle}</section>
-    <section class="fn-iconos" aria-hidden="true">{iconos}</section>
+    <section class="fn-viaje" data-dir="{d}"><div class="fn-calle">{calle}</div><canvas class="fn-camara" aria-hidden="true"></canvas></section>
+    <section class="fn-iconos" aria-hidden="true">{iconos}<canvas class="fn-humo"></canvas></section>
     <section class="fn-chica">
       <div class="fn-chica-bg">{img("chica-fondo")}</div>
       <div class="fn-chica-fig">{img("chica", L("Ilustración: una mujer con trenzas come un choripán", "Illustration: a woman with braids eating a choripán"))}</div>
