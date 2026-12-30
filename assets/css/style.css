@@ -348,6 +348,8 @@ footer .credit{opacity:.55;}
 .col-stage{position:relative;width:100%;line-height:0;}
 .col-svg{display:block;width:100%;height:auto;}
 .col-back{position:absolute;z-index:3;left:var(--pad);top:calc(var(--nav-h,68px) + 24px);color:var(--crema);line-height:1.2;}
-.col-desplegable{position:absolute;background:#fff;box-shadow:0 18px 50px rgba(0,0,0,.18);}
-.col-desplegable-in{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;}
-.col-desplegable-in img{display:block;width:100%;height:auto;}
+/* desplegable: se recorre con el scroll de la página; el fondo se oscurece al bajar (JS: --dk de 0 a 1) */
+.col-desp{position:relative;padding:calc(100vw*.03) 0 calc(100vw*.05);background:color-mix(in srgb,#000 calc(var(--dk,0)*100%),#fff);}
+.col-desp-paper{width:calc(100%*841/1920);margin:0 auto;line-height:0;box-shadow:0 18px 50px rgba(0,0,0,.25);background:#fff;}
+.col-desp-paper img{display:block;width:100%;height:auto;}
+@media (max-width:760px){.col-desp-paper{width:88%;}}

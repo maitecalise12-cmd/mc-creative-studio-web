@@ -500,16 +500,23 @@ def custom_body(p, t, a, homeh):
     svg = svg.replace("{A}", a)
     svg = _re.sub(r'<text[^>]*><tspan[^>]*>DESPLEGABLE NOMBRES</tspan></text>', "", svg)
     VW, VH = 1920, 11696
-    # caja del desplegable (coordenadas del SVG): ancho A4 centrado, ocupa el espacio en blanco del diseño
-    x, y, w, h = (VW - 841) / 2, 6280, 841, 3280
-    tiles = "".join(f'<img src="{a}img/work/colecciones/svg/desplegable-{i:02d}.webp" alt="" loading="lazy">' for i in range(10))
-    box = (f'<div class="col-desplegable" style="left:{x/VW*100:.4f}%;top:{y/VH*100:.4f}%;width:{w/VW*100:.4f}%;height:{h/VH*100:.4f}%">'
-           f'<div class="col-desplegable-in" tabindex="0" aria-label="Registro nacional de personas desaparecidas (desplegable)">{tiles}</div></div>')
+    # El diseño se corta en dos: arriba hasta los documentos, abajo desde el registro de nombres.
+    # En el medio va el desplegable entero, que se recorre con el scroll de la página (sin scroll propio).
+    TOP, BOT = 6230, 9600
+    svg_top = svg.replace('viewBox="0 0 1920 11696"', f'viewBox="0 0 {VW} {TOP}"', 1)
+    svg_bot = (f'<svg class="col-svg" viewBox="0 {BOT} {VW} {VH - BOT}" preserveAspectRatio="xMidYMin meet" '
+               f'xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true">'
+               f'<use href="#c-b" xlink:href="#c-b"/></svg>')
+    tiles = "".join(f'<img src="{a}img/work/colecciones/svg/desplegable-{i:02d}.webp" alt="" loading="lazy" width="1263" height="1800">' for i in range(10))
     return f'''
   <section class="col-case" aria-label="{p["title"]}">
     <h1 class="sr-only">{p["title"]}</h1>
     <a class="back col-back" href="{homeh}#work">{ARROW_NW} {t["back"]}</a>
-    <div class="col-stage">{svg}{box}</div>
+    <div class="col-stage">{svg_top}</div>
+    <div class="col-desp" aria-label="Registro nacional de personas desaparecidas (desplegable)">
+      <div class="col-desp-paper">{tiles}</div>
+    </div>
+    <div class="col-stage">{svg_bot}</div>
   </section>'''
 
 

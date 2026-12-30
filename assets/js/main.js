@@ -164,3 +164,99 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
   window.addEventListener('scroll', queue, { passive: true });
   document.addEventListener('pointerleave', () => ac.classList.remove('on'));
 }
+
+// ---------- Colecciones: desplegable que oscurece el fondo + palabras que se cifran al pasar ----------
+(() => {
+  const desp = document.querySelector('.col-desp');
+  if (desp) {
+    let q = false;
+    const paint = () => {
+      q = false;
+      const r = desp.getBoundingClientRect(), vh = innerHeight;
+      const p = Math.min(1, Math.max(0, (vh * 0.6 - r.top) / Math.max(1, r.height - vh * 0.4)));
+      const v = Math.round(255 * (1 - p));
+      desp.style.background = `rgb(${v},${v},${v})`;
+    };
+    const req = () => { if (!q) { q = true; requestAnimationFrame(paint); } };
+    addEventListener('scroll', req, { passive: true }); addEventListener('resize', req); paint();
+  }
+
+  // Cifrado de palabras (hover / foco / toque): 750 ms, cubic-bezier(.165,.84,.44,1), ventanas por palabra.
+  const svg = document.querySelector('.col-case .col-svg');
+  if (!svg) return;
+  const RED = '#FF0035', DUR = 750, ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  const rm = matchMedia('(prefers-reduced-motion: reduce)');
+  const bez = (x1, y1, x2, y2) => t => {           // cubic-bezier, resuelto por Newton
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const X = u => ((ax * u + bx) * u + cx) * u, Y = u => ((ay * u + by) * u + cy) * u, dX = u => (3 * ax * u + 2 * bx) * u + cx;
+    let u = t; for (let i = 0; i < 8; i++) { const d = dX(u); if (Math.abs(d) < 1e-6) break; u -= (X(u) - t) / d; }
+    return Y(Math.min(1, Math.max(0, u)));
+  };
+  const ease = bez(.165, .84, .44, 1);
+  const SVGNS = 'http://www.w3.org/2000/svg';
+
+  const prep = el => {
+    if (el._sc) return el._sc;
+    // posiciones originales de cada letra: se fijan para que los caracteres al azar nunca muevan el texto
+    const total = el.getNumberOfChars(); const pos = [];
+    for (let i = 0; i < total; i++) { try { pos.push(el.getStartPositionOfChar(i)); } catch (e) { pos.push(null); } }
+    const chars = []; let idx = 0, prevY = null, newWord = true;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(n => {
+      const frag = document.createDocumentFragment();
+      for (const ch of n.data) {
+        const p = pos[idx++];
+        if (p && prevY !== null && Math.abs(p.y - prevY) > 1) newWord = true;   // cambio de renglón = otra palabra
+        if (p) prevY = p.y;
+        if (/\s/.test(ch)) { frag.appendChild(document.createTextNode(ch)); newWord = true; continue; }
+        const t = document.createElementNS(SVGNS, 'tspan');
+        if (p) { t.setAttribute('x', p.x.toFixed(2)); t.setAttribute('y', p.y.toFixed(2)); }
+        t.textContent = ch; frag.appendChild(t);
+        chars.push({ t, ch, nw: newWord }); newWord = false;
+      }
+      n.parentNode.replaceChild(frag, n);
+    });
+    // palabras: intervalo [offset/N, (offset+largo)/N] con N = letras sin espacios
+    const words = []; chars.forEach(c => { if (c.nw || !words.length) words.push([]); words[words.length - 1].push(c); });
+    const N = chars.length; let off = 0;
+    words.forEach(w => { w.a = off / N; w.b = (off + w.length) / N; off += w.length; });
+    el.setAttribute('aria-label', chars.map(c => c.ch).join(''));
+    return (el._sc = { chars, words, raf: 0, start: 0, last: 0, lastRand: 0 });
+  };
+  const resolve = st => { cancelAnimationFrame(st.raf); st.raf = 0; st.chars.forEach(c => { c.t.textContent = c.ch; c.t.style.fill = ''; }); };
+  const frame = (el, st) => now => {
+    if (rm.matches || document.hidden) return resolve(st);
+    const t = Math.min(1, (now - st.start) / DUR);
+    if (now - st.last >= 33 || t === 1) {                 // tope de 30 fps
+      st.last = now;
+      const fresh = now - st.lastRand >= 50; if (fresh) st.lastRand = now;
+      const e = ease(t);
+      st.words.forEach(w => {
+        const L = w.length, s = Math.min(1, Math.max(0, (e - w.a) / (w.b - w.a)));
+        w.forEach((c, j) => {
+          const on = t < 1 && j / (2 * L - 1) < s && s < (L + j) / (2 * L - 1);
+          if (on) { if (fresh || c.t.textContent === c.ch) c.t.textContent = ABC[(Math.random() * ABC.length) | 0]; c.t.style.fill = RED; }
+          else if (c.t.textContent !== c.ch) { c.t.textContent = c.ch; c.t.style.fill = ''; }
+        });
+      });
+    }
+    if (t < 1) st.raf = requestAnimationFrame(frame(el, st)); else resolve(st);
+  };
+  const run = el => {
+    const st = prep(el);
+    if (rm.matches) return resolve(st);
+    cancelAnimationFrame(st.raf);                          // un nuevo disparo reinicia: nunca hay dos corriendo
+    st.start = performance.now(); st.last = 0; st.lastRand = 0;
+    st.raf = requestAnimationFrame(frame(el, st));
+  };
+  const texts = [...svg.querySelectorAll('text')];
+  texts.forEach(el => {
+    el.style.cursor = 'default';
+    el.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') run(el); });
+    el.addEventListener('click', () => run(el));
+    el.addEventListener('focus', () => run(el));
+  });
+  rm.addEventListener?.('change', () => texts.forEach(el => el._sc && resolve(el._sc)));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) texts.forEach(el => el._sc && resolve(el._sc)); });
+})();
