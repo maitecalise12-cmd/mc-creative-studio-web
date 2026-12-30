@@ -356,3 +356,4 @@ footer .credit{opacity:.55;}
 /* Colecciones: solo los textos reciben el cursor (las texturas y sombras encima no tapan el efecto) */
 .col-svg *{pointer-events:none;}
 .col-svg text{pointer-events:bounding-box;}
+.col-glyph{position:absolute;display:block;cursor:default;}

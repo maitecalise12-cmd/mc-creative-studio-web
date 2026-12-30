@@ -489,6 +489,26 @@ def home(t):
 ''' + footer(t, a)
 
 
+def glyph_titles(a, top_h):
+    """Títulos de Colecciones que son imagen (tipografías sucias): se animan con el cifrado usando sus propias letras."""
+    import json as _j
+    titles = [
+        # sprite, caja en el SVG (x, y, ancho, alto), letras por palabra (px del sprite)
+        ("e21.webp", (362.9985, 3693.8381, 3451 * .2532, 226 * .2532), 1747,
+         [[18, 107, 180, 277, 360, 430, 469, 552], [619, 690, 763, 841, 927, 999, 1079], [1124, 1187],
+          [1233, 1290, 1370, 1443, 1515, 1542, 1621, 1649, 1729]], "Memoria, verdad y justicia"),
+        ("e31.webp", (366.6705, 3336.9417, 1819 * .2641, 192 * .2641), 960,
+         [[33, 71, 113, 152, 198, 238, 283, 327], [376, 409, 454, 495, 539, 582], [628, 666, 706, 750, 792, 837, 881, 922]],
+         "Primera junta militar"),
+    ]
+    out = []
+    for f, (x, y, w, h), iw, words, label in titles:
+        data = _j.dumps({"src": f"{a}img/work/colecciones/svg/{f}", "iw": iw, "words": words})
+        out.append(f'<canvas class="col-glyph" role="img" aria-label="{label}" data-g=\'{data}\' '
+                   f'style="left:{x/1920*100:.4f}%;top:{y/top_h*100:.4f}%;width:{w/1920*100:.4f}%;height:{h/top_h*100:.4f}%"></canvas>')
+    return "".join(out)
+
+
 def custom_body(p, t, a, homeh):
     """Página de proyecto armada a partir del SVG de Mai (tools/custom/<slug>.svg)."""
     import re as _re, math as _m
@@ -512,7 +532,7 @@ def custom_body(p, t, a, homeh):
   <section class="col-case" aria-label="{p["title"]}">
     <h1 class="sr-only">{p["title"]}</h1>
     <a class="back col-back" href="{homeh}#work">{ARROW_NW} {t["back"]}</a>
-    <div class="col-stage">{svg_top}</div>
+    <div class="col-stage">{svg_top}{glyph_titles(a, TOP)}</div>
     <div class="col-desp" aria-label="Registro nacional de personas desaparecidas (desplegable)">
       <div class="col-desp-paper">{tiles}</div>
     </div>

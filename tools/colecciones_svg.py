@@ -103,7 +103,7 @@ for f, d in disp.items():
 # bloque Buenos Aires (mapa, Primera Junta, Operación Cóndor): Mai pidió usar su bsas.pdf en alta.
 # Se borran los elementos del SVG que caen enteros dentro del rectángulo y se coloca bsas.webp (3976 px) encima.
 BX, BY, BW, BH = -35, 2687, 1987.82, 1187.68
-if os.path.exists(os.path.join(OUT, "bsas.webp")):
+if os.path.exists(os.path.join(OUT, "bsas.webp")) and not os.environ.get("SKIP_BSAS"):
     from playwright.sync_api import sync_playwright
     LEAF = r'<text\b.*?</text>|<(?:path|line|rect|polyline|polygon|image|use|circle|ellipse)\b[^>]*?/>'
     html = "<html><body style='margin:0'>" + src.replace("{A}", "file://" + ROOT + "/assets/").replace('class="col-svg"', 'class="col-svg" width="1920"') + "</body></html>"
@@ -128,6 +128,6 @@ if os.path.exists(os.path.join(OUT, "bsas.webp")):
     src = re.sub(LEAF, _h, src, flags=re.S)
     src = src.replace("</svg>", f'<image class="c-bsas" x="{BX}" y="{BY}" width="{BW}" height="{BH}" xlink:href="{{A}}img/work/colecciones/svg/bsas.webp"/></svg>')
     print("bsas: ocultos", len(hide))
-open(os.path.join(ROOT, "tools/custom/colecciones.svg"), "w", encoding="utf-8").write(src)
+open(os.environ.get("SVG_OUT") or os.path.join(ROOT, "tools/custom/colecciones.svg"), "w", encoding="utf-8").write(src)
 print("embebidas:", len(seen), "kb svg:", len(src) // 1024)
 for orig, slug in sorted(linked): print("FALTA", slug, "<-", orig)

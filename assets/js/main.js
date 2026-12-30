@@ -184,7 +184,7 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
   // Cifrado de palabras (hover / foco / toque): 750 ms, cubic-bezier(.165,.84,.44,1), ventanas por palabra.
   const svg = document.querySelector('.col-case .col-svg');
   if (!svg) return;
-  const RED = '#FF0035', DUR = 750, ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  const RED = '#00FF36', DUR = 750, ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
   const rm = matchMedia('(prefers-reduced-motion: reduce)');
   const bez = (x1, y1, x2, y2) => t => {           // cubic-bezier, resuelto por Newton
     const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
@@ -257,6 +257,63 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     el.addEventListener('click', () => run(el));
     el.addEventListener('focus', () => run(el));
   });
-  rm.addEventListener?.('change', () => texts.forEach(el => el._sc && resolve(el._sc)));
+  // títulos que son imagen: mismas ventanas y tiempos, pero con las letras recortadas del propio título
+  const glyphs = [...document.querySelectorAll('.col-glyph')].map(cv => {
+    const g = JSON.parse(cv.dataset.g), img = new Image();
+    const mask = document.createElement('canvas');   // tinta del título en verde, fondo transparente (algunos sprites traen fondo blanco)
+    img.onload = () => {
+      mask.width = img.naturalWidth; mask.height = img.naturalHeight; const m = mask.getContext('2d');
+      m.drawImage(img, 0, 0); const d = m.getImageData(0, 0, mask.width, mask.height), px = d.data;
+      for (let i = 0; i < px.length; i += 4) {
+        const ink = Math.min(1, Math.max(0, (230 - (px[i] + px[i + 1] + px[i + 2]) / 3) / 150));
+        px[i + 3] = Math.round(px[i + 3] * ink); px[i] = 0; px[i + 1] = 255; px[i + 2] = 54;
+      }
+      m.putImageData(d, 0, 0); st.ready = true;
+    };
+    img.src = g.src;
+    const words = g.words.map(c => { const w = []; for (let i = 0; i < c.length - 1; i++) w.push([c[i], c[i + 1]]); return w; });
+    const pool = words.flat(); const N = pool.length; let off = 0;
+    words.forEach(w => { w.a = off / N; w.b = (off + w.length) / N; off += w.length; });
+    const st = { cv, img, words, pool, raf: 0, start: 0, last: 0, lastRand: 0, pick: new Map(), ready: false };
+    const ctx = cv.getContext('2d');
+    st.clear = () => { cancelAnimationFrame(st.raf); st.raf = 0; ctx.clearRect(0, 0, cv.width, cv.height); };
+    st.size = () => { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = Math.max(1, Math.round(r.width * d)); cv.height = Math.max(1, Math.round(r.height * d)); };
+    st.draw = (cell, src) => {                 // tapa la letra original y dibuja otra del mismo título, en verde
+      const k = cv.width / g.iw, H = cv.height, ih = img.naturalHeight || 1, sy = H / ih;
+      const x0 = cell[0] * k - 1, cw = (cell[1] - cell[0]) * k + 2;
+      ctx.fillStyle = '#fff'; ctx.fillRect(x0, 0, cw, H);
+      const sw = src[1] - src[0], tw = sw * k;
+      ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, cw, H); ctx.clip();
+      ctx.drawImage(mask, src[0], 0, sw, ih, x0 + 1 + ((cell[1] - cell[0]) * k - tw) / 2, 0, tw, H); ctx.restore();
+    };
+    st.frame = now => {
+      if (rm.matches || document.hidden) return st.clear();
+      const t = Math.min(1, (now - st.start) / DUR);
+      if (now - st.last >= 33 || t === 1) {
+        st.last = now; const fresh = now - st.lastRand >= 50; if (fresh) st.lastRand = now;
+        const e = ease(t); ctx.clearRect(0, 0, cv.width, cv.height);
+        st.words.forEach(w => {
+          const L = w.length, s = Math.min(1, Math.max(0, (e - w.a) / (w.b - w.a)));
+          w.forEach((c, j) => {
+            const on = t < 1 && j / (2 * L - 1) < s && s < (L + j) / (2 * L - 1);
+            if (!on) { st.pick.delete(c); return; }
+            if (fresh || !st.pick.has(c)) st.pick.set(c, st.pool[(Math.random() * st.pool.length) | 0]);
+            st.draw(c, st.pick.get(c));
+          });
+        });
+      }
+      if (t < 1) st.raf = requestAnimationFrame(st.frame); else st.clear();
+    };
+    st.run = () => {
+      if (rm.matches || !st.ready) return st.clear();
+      cancelAnimationFrame(st.raf); st.size(); st.pick.clear();
+      st.start = performance.now(); st.last = 0; st.lastRand = 0; st.raf = requestAnimationFrame(st.frame);
+    };
+    cv.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') st.run(); });
+    cv.addEventListener('click', st.run);
+    return st;
+  });
+  rm.addEventListener?.('change', () => { texts.forEach(el => el._sc && resolve(el._sc)); glyphs.forEach(g => g.clear()); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) glyphs.forEach(g => g.clear()); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) texts.forEach(el => el._sc && resolve(el._sc)); });
 })();
