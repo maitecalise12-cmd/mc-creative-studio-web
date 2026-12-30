@@ -84,7 +84,7 @@ for m in re.finditer(r"<image\b([^>]*)/?>", src):
     at = m.group(1)
     w = float(re.search(r'width="([\d.]+)"', at).group(1))
     f = re.search(r'svg/([^"]+)"', at).group(1)
-    if f == "ploteo.webp": continue
+    if f in ("ploteo.webp", "bsas.webp"): continue
     i = re.search(r'id="([^"]+)"', at)
     tr = re.search(r'transform="([^"]+)"', at)
     if i: defs[i.group(1)] = (f, w)
@@ -100,6 +100,34 @@ for f, d in disp.items():
     im = Image.open(path); target = max(96, int(d * 2))
     if im.width > target * 1.15:
         im.resize((target, max(1, round(im.height * target / im.width))), Image.LANCZOS).save(path, "WEBP", quality=82, method=4)
+# bloque Buenos Aires (mapa, Primera Junta, Operación Cóndor): Mai pidió usar su bsas.pdf en alta.
+# Se borran los elementos del SVG que caen enteros dentro del rectángulo y se coloca bsas.webp (3976 px) encima.
+BX, BY, BW, BH = -35, 2687, 1987.82, 1187.68
+if os.path.exists(os.path.join(OUT, "bsas.webp")):
+    from playwright.sync_api import sync_playwright
+    LEAF = r'<text\b.*?</text>|<(?:path|line|rect|polyline|polygon|image|use|circle|ellipse)\b[^>]*?/>'
+    html = "<html><body style='margin:0'>" + src.replace("{A}", "file://" + ROOT + "/assets/").replace('class="col-svg"', 'class="col-svg" width="1920"') + "</body></html>"
+    tmp = "/tmp/_col_measure.html"; open(tmp, "w", encoding="utf-8").write(html)
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"]); pg = b.new_page(viewport={"width": 1920, "height": 1000})
+        pg.goto("file://" + tmp); pg.wait_for_timeout(1500)
+        hide = pg.evaluate("""([x,y,w,h]) => {
+          const svg=document.querySelector('svg'); const r0=svg.getBoundingClientRect(); const k=r0.width/1920;
+          const els=[...svg.querySelectorAll('text,path,line,rect,polyline,polygon,image,use,circle,ellipse')];
+          const out=[];
+          els.forEach((e,i)=>{ if(e.closest('defs,clipPath,mask,filter,symbol,pattern')) return;
+            const r=e.getBoundingClientRect(); if(!r.width&&!r.height) return;
+            const ex=(r.left-r0.left)/k, ey=(r.top-r0.top)/k, ew=r.width/k, eh=r.height/k;
+            if(ex>=x-2&&ey>=y-2&&ex+ew<=x+w+2&&ey+eh<=y+h+2) out.push(i); });
+          return out; }""", [BX, BY, BW, BH])
+        b.close()
+    hide = set(hide); cnt = [-1]
+    def _h(m):
+        cnt[0] += 1
+        return "" if cnt[0] in hide else m.group(0)
+    src = re.sub(LEAF, _h, src, flags=re.S)
+    src = src.replace("</svg>", f'<image class="c-bsas" x="{BX}" y="{BY}" width="{BW}" height="{BH}" xlink:href="{{A}}img/work/colecciones/svg/bsas.webp"/></svg>')
+    print("bsas: ocultos", len(hide))
 open(os.path.join(ROOT, "tools/custom/colecciones.svg"), "w", encoding="utf-8").write(src)
 print("embebidas:", len(seen), "kb svg:", len(src) // 1024)
 for orig, slug in sorted(linked): print("FALTA", slug, "<-", orig)
