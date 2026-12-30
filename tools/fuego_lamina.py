@@ -36,7 +36,8 @@ def body(p, t, a, back):
     # programa: 4 columnas x 2 filas; se dibuja desde un solo archivo con background-position
     def pan(c, r):
         return (f'<span class="fn-pan fn-r{r}"><i class="fn-front" style="background-image:url({d}programa.webp);'
-                f'background-position:{c/3*100:.3f}% {r*100}%"></i><i class="fn-dorso"></i></span>')
+                f'background-position:{c/3*100:.3f}% {r*100}%"><b class="fn-papel" style="background-image:url({d}papel.webp);background-position:{c/3*100:.3f}% {r*100}%"></b></i>'
+                f'<i class="fn-dorso"><b class="fn-papel" style="background-image:url({d}papel.webp);background-position:{c/3*100:.3f}% {r*100}%;transform:scaleX(-1)"></b></i></span>')
     col = lambda c, inner="": f'<span class="fn-col fn-col{c}">{pan(c, 1)}{pan(c, 0)}{inner}</span>'
     hoja = col(2, col(3) + col(1, col(0)))
 
@@ -45,7 +46,7 @@ def body(p, t, a, back):
     <h1 class="sr-only">{p["title"]}</h1>
     <section class="fn-hero">
       <a class="back fn-back" href="{back[0]}">{back[1]} {t["back"]}</a>
-      <video class="fn-id" muted playsinline preload="auto" aria-hidden="true" src="{d}id.mp4"></video>
+      <video class="fn-id" muted playsinline preload="auto" aria-hidden="true" loop data-src="{d}id.mp4" data-k4="{d}id-4k.mp4"></video>
       <div class="fn-logo"><img src="{d}logo.webp" alt="Fuego Nativo"></div>
       <canvas class="fn-brasas" aria-hidden="true"></canvas>
     </section>
@@ -74,7 +75,7 @@ def body(p, t, a, back):
     </section>
     <section class="fn-merch" aria-label="Merchandising"><div class="fn-mesa">{merch}</div></section>
     <section class="fn-impreso">
-      <div class="fn-prog"><button type="button" class="fn-hoja-btn" aria-label="{L("Girar el programa para leer el otro lado", "Turn the programme to read the other side")}"><span class="fn-giro"><span class="fn-hoja">{hoja}</span></span></button></div>
+      <div class="fn-prog"><button type="button" class="fn-hoja-btn" aria-label="{L("Girar el programa para leer el otro lado", "Turn the programme to read the other side")}"><span class="fn-giro"><span class="fn-sombra"></span><span class="fn-hoja">{hoja}</span></span></button></div>
       <div class="fn-afiche"><span>{img("afiche", L("Afiche ilustrado: un parrillero sobre las brasas", "Illustrated poster: a grill master over the embers"))}</span></div>
       <p class="fn-girar" aria-hidden="true">{L("Tocá el programa para girarlo", "Tap the programme to turn it")}</p>
     </section>

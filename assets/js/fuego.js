@@ -23,22 +23,14 @@
   }), { threshold: 0.3 });
   $$('.fn-iconos,.fn-redes,.fn-stream,.fn-merch,.fn-afiche').forEach(el => entra.observe(el));
 
-  // ---- 1 · logo: corre la animación de identidad y termina en el logo de la lámina
+  // ---- 1 · motion de identidad en loop: el logo entra y sale en el mismo video, así que empalma solo
   const hero = $('.fn-hero'), id = $('.fn-id');
-  const FIN = 3.9; // logo blanco quieto
   let heroVe = true;
-  const cierra = () => hero.classList.remove('video');
-  const arranca = () => {
-    if (hero.classList.contains('video')) return;
-    try { id.currentTime = 0; } catch (e) {}
-    hero.classList.add('video');
-    id.play().catch(cierra);
-  };
-  id.addEventListener('timeupdate', () => { if (id.currentTime >= FIN) cierra(); });
-  id.addEventListener('ended', cierra);
-  id.addEventListener('error', cierra);
-  arranca();
-  hero.addEventListener('click', e => { if (!e.target.closest('a')) arranca(); });
+  const nitido = innerWidth * (devicePixelRatio || 1) > 1500 && !navigator.connection?.saveData;
+  hero.classList.add('video');
+  id.addEventListener('error', () => { if (id.src.endsWith('id-4k.mp4')) { id.src = id.dataset.src; id.play().catch(() => {}); } else hero.classList.remove('video'); });
+  id.src = nitido ? id.dataset.k4 : id.dataset.src;
+  id.play().catch(() => hero.classList.remove('video'));     // si el navegador no deja reproducir, queda el logo quieto
 
   // brasas: chispas que suben; el cursor las aviva
   const cv = $('.fn-brasas'), cx = cv.getContext('2d');
@@ -52,7 +44,6 @@
   const pinta = () => {
     if (!heroVe) { corre = false; return; }
     cx.clearRect(0, 0, W, H);
-    if (!hero.classList.contains('video') && Math.random() < .32) chispa(Math.random() * W, H + 6, 1.5);
     P = P.filter(p => ++p.t < p.v && p.y > -10);
     for (const p of P) {
       p.x += p.vx + Math.sin(p.t * .05 + p.s) * .5; p.y += p.vy;
@@ -64,7 +55,7 @@
   const prende = () => { if (!corre) { corre = true; requestAnimationFrame(pinta); } };
   mide(); addEventListener('resize', mide); prende();
   hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(); for (let i = 0; i < 2; i++) chispa(e.clientX - r.left + (Math.random() - .5) * 20, e.clientY - r.top, 1.2); });
-  alVer(hero, v => { heroVe = v; if (v) prende(); });
+  alVer(hero, v => { heroVe = v; if (v) { prende(); if (hero.classList.contains('video')) id.play().catch(() => {}); } else id.pause(); });
 
   // ---- 2 · recorrido por la vía pública
   // Una foto por vez. La cámara se acerca al logo del cartel hasta que queda el logo solo sobre el violeta;
@@ -73,8 +64,8 @@
   const carga = n => { const i = new Image(); i.decoding = 'async'; i.src = dir + n + '.webp'; return i; };
   // logo: centro, ancho y alto dentro de cada foto · giro: inclinación del cartel · foco: qué parte se ve quieta
   const LUGARES = [
-    { img: 'viaje-1', w: 3600, h: 1890, frente: [1015, 64], logo: [2107.9, 886.9, 541.7, 394.7], giro: 0, foco: [.5, .5] },
-    { img: 'viaje-2', w: 3200, h: 2400, frente: [1112, 270], logo: [1566.5, 835.4, 427.2, 424.6], giro: .0555, marca: [1.07143, 1.09804], foco: [.5, .4] },
+    { img: 'viaje-1', w: 5600, h: 2990, frente: [2015, 562], logo: [3107.9, 1386.9, 541.7, 394.7], giro: 0, foco: [.5, .5] },
+    { img: 'viaje-2', w: 6800, h: 3600, frente: [2911, 771], logo: [3366.5, 1335.4, 427.2, 424.6], giro: .0555, marca: [1.07143, 1.09804], foco: [.5, .5] },
     { img: 'viaje-3', w: 3600, h: 1956, frente: [1103, 172], logo: [1444.5, 538.1, 169, 123.3], giro: 0, foco: [.5, .6] },
   ];
   const ASP = 1120 / 816, logoImg = carga('logo');
@@ -158,18 +149,18 @@
   new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { traeFotos(); o.disconnect(); } }, { rootMargin: '150% 0px' }).observe(viaje);
   alVer(viaje, v => { viajeVe = v; if (v && !andando) { andando = true; requestAnimationFrame(anda); } });
 
-  // ---- 3 · humo que sale de la comida (WebGL). Al pasar por un plato, humea más
+  // ---- 3 · humo que sale de la comida (WebGL). Se enciende en el plato donde está el cursor
   const plancha = $('.fn-iconos'), hu = $('.fn-humo'), gl = hu.getContext('webgl', { premultipliedAlpha: true, antialias: false });
   if (gl) {
     const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
     const FS = `precision highp float;
-      uniform vec2 R;uniform float T;uniform vec4 F[5];uniform float I[5];
+      uniform vec2 R;uniform float T;uniform vec4 F[5];uniform float I[5];uniform float G[5];
       float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
       float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);
         return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
       float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
       // x,y en alturas de columna; y=0 en la comida
-      vec2 col(vec2 p,float w,float k,float f){
+      vec2 col(vec2 p,float w,float k,float f,float g){
         float y=p.y;if(y<-.05||y>1.25)return vec2(0.);
         float t=T*.32+k*7.3;
         float sube=y*1.5-t;
@@ -185,13 +176,15 @@
         float a=forma*(smoothstep(.24,.62,d)*1.05+pow(hilo,4.)*.6);
         a*=smoothstep(-.03,.16,y)*(1.-smoothstep(.5,1.18,y));
         float luz=smoothstep(.28,.7,fbm(q*1.15+u*2.4+vec2(-.16,.2)));
-        return vec2(a*(1.+.6*f),luz);
+        a*=1.-smoothstep(g-.45,g,y);                   // sube desde el plato al encenderse
+          return vec2(a*f*.42,luz);
       }
       void main(){
         vec2 px=gl_FragCoord.xy;vec4 o=vec4(0.);
         for(int i=0;i<5;i++){
+          if(I[i]<.004)continue;
           vec4 f=F[i];vec2 p=(px-f.xy)/f.w;
-          vec2 s=col(p,f.z/f.w,float(i)+1.,I[i]);
+          vec2 s=col(p,f.z/f.w,float(i)+1.,I[i],G[i]);
           float a=clamp(s.x,0.,.94);
           vec3 c=mix(vec3(.86,.64,.74),vec3(1.),s.y);   // sombra rosada, luz blanca
           o=o+vec4(c*a,a)*(1.-o.a);
@@ -204,30 +197,48 @@
     if (gl.getProgramParameter(pr, gl.LINK_STATUS)) {
       gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
       gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(pr, 'a'), 2, gl.FLOAT, false, 0, 0);
-      const U = n => gl.getUniformLocation(pr, n), uR = U('R'), uT = U('T'), uF = U('F'), uI = U('I');
-      const platos = $$('.fn-ico'), F = new Float32Array(20), fuerza = new Float32Array(5), pide5 = [0, 0, 0, 0, 0];
+      const U = n => gl.getUniformLocation(pr, n), uR = U('R'), uT = U('T'), uF = U('F'), uI = U('I'), uG = U('G');
+      const platos = $$('.fn-ico'), F = new Float32Array(20), fuerza = new Float32Array(5), sube = new Float32Array(5), pide5 = [0, 0, 0, 0, 0], corre5 = [0, 0, 0, 0, 0], caja = [];
       const midehumo = () => {
         const d = Math.min(1.25, devicePixelRatio || 1), W = plancha.clientWidth, H = plancha.clientHeight;
         hu.width = Math.round(W * d); hu.height = Math.round(H * d); gl.viewport(0, 0, hu.width, hu.height); gl.uniform2f(uR, hu.width, hu.height);
         platos.forEach((el, i) => {
           const x = el.offsetLeft + el.offsetWidth / 2, y = el.offsetTop + el.offsetHeight * .42, chico = W < 760;
           const alto = chico ? el.offsetWidth * 1.15 : W * .125;
+          caja[i] = [x, el.offsetTop + el.offsetHeight / 2, el.offsetWidth, el.offsetHeight, d];
           F.set([x * d, (H - y) * d, el.offsetWidth * .3 * d, alto * d], i * 4);
         });
         gl.uniform4fv(uF, F);
       };
-      platos.forEach((el, i) => { el.addEventListener('pointerenter', () => { pide5[i] = 1; }); el.addEventListener('pointerleave', () => { pide5[i] = 0; }); });
-      let humoVe = false, humea = false, nace = 0;
+      // cuánto se enciende cada plato según la distancia al cursor; el humo sale del punto por donde pasa
+      const apunta = (x, y) => caja.forEach(([cx, cy, w, h], i) => {
+        const k = Math.hypot((x - cx) / (w * .62), (y - cy) / (Math.max(h, w * .55) * .8));
+        pide5[i] = lim((1.25 - k) / .45); if (pide5[i]) corre5[i] = lim((x - cx) / w, -.26, .26) * w;
+      });
+      const apaga = () => pide5.fill(0);
+      plancha.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; const r = plancha.getBoundingClientRect(); apunta(e.clientX - r.left, e.clientY - r.top); });
+      plancha.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') apaga(); });
+      // sin cursor (celular): se enciende el plato que va pasando por el centro de la pantalla, o el que se toca
+      const tactil = matchMedia('(hover: none)').matches;
+      let tocado = 0;
+      const alCentro = () => { if (performance.now() < tocado) return; const r = plancha.getBoundingClientRect(), y = innerHeight * .5 - r.top;
+        const cerca = caja.map(c => Math.abs(y - c[1]) / (c[3] * .9)); pide5.forEach((_, i) => { pide5[i] = lim(1.5 - cerca[i]); corre5[i] = 0; }); };
+      if (tactil) plancha.addEventListener('pointerdown', e => { const r = plancha.getBoundingClientRect(); apunta(e.clientX - r.left, e.clientY - r.top); tocado = performance.now() + 2500; });
+      let humoVe = false, humea = false, limpio = false;
       const humo = ms => {
         if (!humoVe) { humea = false; return; }
-        if (!nace) nace = ms;
-        for (let i = 0; i < 5; i++) fuerza[i] += (pide5[i] - fuerza[i]) * .05;
-        gl.uniform1f(uT, ms / 1000); gl.uniform1fv(uI, fuerza);
-        gl.drawArrays(gl.TRIANGLES, 0, 3); hu.style.opacity = lim((ms - nace - 500) / 1400);
+        if (tactil) alCentro();
+        let algo = false;
+        for (let i = 0; i < 5; i++) {
+          fuerza[i] += (pide5[i] - fuerza[i]) * (pide5[i] > fuerza[i] ? .07 : .03);
+          if (fuerza[i] < .004) { fuerza[i] = 0; sube[i] = .1; } else { algo = true; sube[i] += (1.7 - sube[i]) * .022; }
+          const [x, , , , d] = caja[i], q = (x + corre5[i]) * d; F[i * 4] += (q - F[i * 4]) * (fuerza[i] < .05 ? 1 : .05);
+        }
+        if (algo || !limpio) { gl.uniform1f(uT, ms / 1000); gl.uniform1fv(uI, fuerza); gl.uniform1fv(uG, sube); gl.uniform4fv(uF, F); gl.drawArrays(gl.TRIANGLES, 0, 3); limpio = !algo; }
         requestAnimationFrame(humo);
       };
       midehumo(); addEventListener('resize', midehumo); addEventListener('load', midehumo);
-      alVer(plancha, v => { humoVe = v; if (v) { midehumo(); if (!humea) { humea = true; requestAnimationFrame(humo); } } });
+      alVer(plancha, v => { humoVe = v; if (v) { midehumo(); limpio = false; if (!humea) { humea = true; requestAnimationFrame(humo); } } else apaga(); });
     }
   }
 
@@ -297,8 +308,8 @@
 
   enPantalla.forEach((_, el) => vis.observe(el));
 
-  // ---- ligado al scroll: calle, chica y programa
-  const chica = $('.fn-chica'), prog = $('.fn-prog'), hoja = $('.fn-hoja');
+  // ---- ligado al scroll: chica
+  const chica = $('.fn-chica'), prog = $('.fn-hoja-btn'), hoja = $('.fn-hoja');
   const suave = t => t * t * (3 - 2 * t);
   let q = false;
   const cuadro = () => {
@@ -310,13 +321,35 @@
       chica.style.setProperty('--gy', ((1 - suave(p)) * 34).toFixed(2) + '%');
       chica.style.setProperty('--bz', (1.08 - .08 * p).toFixed(4));
     }
-    r = prog.getBoundingClientRect();
-    if (r.bottom > -vh && r.top < vh * 1.2) {
-      const p = lim((vh * .92 - r.top) / Math.min(r.height * .95, vh * .62));
-      hoja.style.setProperty('--c', (1 - suave(lim(p / .62))).toFixed(4));      // primero se abren las columnas
-      hoja.style.setProperty('--f', (1 - suave(lim((p - .5) / .5))).toFixed(4)); // después la fila de arriba
-    }
   };
   const pide = () => { if (!q) { q = true; requestAnimationFrame(cuadro); } };
   addEventListener('scroll', pide, { passive: true }); addEventListener('resize', pide); cuadro();
+
+  // ---- 8 · programa: espera plegado hasta estar bien a la vista y ahí se desdobla. Si se va de pantalla, se vuelve a plegar
+  const AIRE = .03;                                      // abierto no queda planchado: conserva los pliegues
+  const sombra = $('.fn-sombra'), cosg = g => Math.max(-1, Math.cos(g * Math.PI / 180));
+  const pliega = (c, f) => {
+    c = AIRE + c * (1 - AIRE); f = AIRE + f * (1 - AIRE);
+    hoja.style.setProperty('--c', c.toFixed(4)); hoja.style.setProperty('--f', f.toFixed(4));
+    // la sombra acompaña el contorno de la hoja a medida que se abre
+    const m = 1.2 + 5.5 * Math.sin(Math.PI * c) + 2.5 * Math.sin(Math.PI * f), x = 12.5 * c, pon = (k, v) => sombra.style.setProperty(k, (v + m).toFixed(2) + '%');
+    pon('--sl', 50 - x - Math.max(0, 25 * cosg(177 * c) + 25)); pon('--sr', 25 + x - Math.max(0, 25 * cosg(178.5 * c)));
+    pon('--st', 50 - 25 * f - Math.max(0, 50 * cosg(179.6 * f))); pon('--sb', 25 * f);
+  };
+  let abre = 0, t0 = 0;                                  // abre: 0 plegado · 1 abriendo · 2 abierto
+  const tramo = (t, a, b) => { const k = lim((t - a) / (b - a)); return k < .5 ? 4 * k * k * k : 1 - Math.pow(2 - 2 * k, 3) / 2; };
+  const desdobla = ms => {
+    if (abre !== 1) return;
+    if (!t0) t0 = ms;
+    const t = (ms - t0) / 1000;
+    pliega(1 - tramo(t, .35, 2.15), 1 - tramo(t, 1.75, 3.05));
+    if (t < 3.05) requestAnimationFrame(desdobla); else abre = 2;
+  };
+  const miraprog = () => {
+    const r = prog.getBoundingClientRect(), vh = innerHeight;
+    if (r.bottom < 0 || r.top > vh) { if (abre) { abre = 0; pliega(1, 1); } return; }
+    const visto = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+    if (!abre && visto >= Math.min(r.height, vh * .8) * .92) { abre = 1; t0 = 0; requestAnimationFrame(desdobla); }
+  };
+  pliega(1, 1); addEventListener('scroll', miraprog, { passive: true }); addEventListener('resize', miraprog); miraprog();
 })();
